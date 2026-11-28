@@ -11,7 +11,7 @@ namespace Game {
 	class Map : public Anubis::Element {
 	public:
 
-		std::shared_ptr<Texture> _texture;			// tileset.png - 8 terrains in one column
+		std::shared_ptr<Texture> _texture;							// tileset.png - 8 terrains in one column
 		std::vector<std::shared_ptr<Chunk>> _chunks;
 		std::vector<std::shared_ptr<Water>> _waters;
 		std::vector<std::shared_ptr<Chunk>> _visibleChunks;
@@ -21,6 +21,8 @@ namespace Game {
 		int _waveCycle;												// the cycle of the wave in the shader when the last wave was played
 		sf::Time _waterSoundsTime;
 		sf::Vector2f _oceanPoint;									// the nearest point of the ocean - the wave sound uses its phase
+
+		sf::Vector2f _fogPosition;									// player position at the last update of the fog
 
 		Map();
 		~Map();
@@ -49,6 +51,8 @@ namespace Game {
 
 		void drawWaters(sf::Glsl::Mat4 view, sf::Glsl::Mat4 projection);
 		float getDistanceToWater(sf::Vector2f position, int kind, sf::Vector2f& nearest);
+
+		void updateFogOfWar();
 
 		void saveFromProject(std::ofstream& file);
 		void loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader);

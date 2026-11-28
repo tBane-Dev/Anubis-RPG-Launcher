@@ -15,10 +15,14 @@ Player::Player(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
 
 	_direction = PlayerDirection::Down;
 
+	_visibilityRadius = 384.0f;
+
 	_path = std::make_shared<Game::Path>();
 	_path->setStartPoint(sf::Vector2i(_position));
 	_path->setEndPoint(sf::Vector2i(_position));
 	_path->generatePath();
+
+	
 }
 
 Player::~Player() {

@@ -28,6 +28,9 @@ namespace Game {
 
 		bool _isVisible;
 
+		std::vector<std::uint8_t> _visibility;			// weightsCols * weightsCols, 0 = not explored, 255 = explored
+		std::shared_ptr<sf::Texture> _visibilityMask;
+
 		std::vector<std::shared_ptr<PlacedGameObject>> _gameObjectsOnMap;
 		sf::IntRect _gameObjectsOnMapRect;
 
@@ -57,6 +60,8 @@ namespace Game {
 		void removePlacedGameObject(std::shared_ptr<PlacedGameObject> placedGameObject);
 
 		void setVisible();
+		void updateVisibilityMask(sf::Vector2f center, float radius);
+		void updateVisibilityTexture();
 
 		void draw();
 	};

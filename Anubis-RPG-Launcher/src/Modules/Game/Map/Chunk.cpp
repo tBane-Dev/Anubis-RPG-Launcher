@@ -23,6 +23,8 @@ namespace Game {
 		_gameObjectsOnMap.clear();
 		_gameObjectsOnMapRect = getRect();
 
+		_visibility.assign(weightsCols * weightsCols, 0);
+
 		fill(2, 0.f);
 	}
 
@@ -316,6 +318,59 @@ namespace Game {
 		}
 	}
 
+	void Chunk::updateVisibilityMask(sf::Vector2f center, float radius) {
+
+		sf::Vector2f position = getWorldPosition();
+		float step = getWeightStep();
+		float fadeStart = radius * 0.75f;
+		bool changed = false;
+
+		for (int y = 0; y < weightsCols; y++) {
+			for (int x = 0; x < weightsCols; x++) {
+
+				float dx = position.x + (float)x * step - center.x;
+				float dy = position.y + (float)y * step - center.y;
+				float distance = std::sqrt(dx * dx + dy * dy);
+
+				if (distance >= radius)
+					continue;
+
+				float value = 1.f - std::clamp((distance - fadeStart) / (radius - fadeStart), 0.f, 1.f);
+				std::uint8_t visibility = (std::uint8_t)(value * 255.f);
+
+				if (visibility > _visibility[y * weightsCols + x]) {
+					_visibility[y * weightsCols + x] = visibility;
+					changed = true;
+				}
+			}
+		}
+
+		if (changed)
+			updateVisibilityTexture();
+	}
+
+	void Chunk::updateVisibilityTexture() {
+
+		if (!_visibilityMask) {
+			_visibilityMask = std::make_shared<sf::Texture>();
+
+			if (!_visibilityMask->resize(sf::Vector2u((unsigned int)weightsCols, (unsigned int)weightsCols))) {
+				DebugError(L"Cannot create a visibility mask");
+				_visibilityMask = nullptr;
+				return;
+			}
+
+			_visibilityMask->setSmooth(true);	// smooth edge of the fog
+		}
+
+		std::vector<std::uint8_t> pixels(weightsCols * weightsCols * 4, 0);
+
+		for (int i = 0; i < weightsCols * weightsCols; i++)
+			pixels[i * 4] = _visibility[i];
+
+		_visibilityMask->update(pixels.data());
+	}
+
 	void Chunk::draw() {
 
 		if (!_mesh || !_mesh->_geometry || !Anubis::GL::bindVertexArray)
@@ -326,15 +381,19 @@ namespace Game {
 		if (geometry._vertexArray == 0 || geometry._indexCount == 0)
 			return;
 
-		// Map::draw() binds the terrain shader and the terrain atlas once for all chunks.
-		// Splat textures are different for every chunk: units 2 and 3.
 		if (_splatTextures.size() == 2) {
 			Anubis::GL::activeTexture(0x84C2); // GL_TEXTURE2
 			glBindTexture(GL_TEXTURE_2D, _splatTextures[0]->getNativeHandle());
 			Anubis::GL::activeTexture(0x84C3); // GL_TEXTURE3
 			glBindTexture(GL_TEXTURE_2D, _splatTextures[1]->getNativeHandle());
-			Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
 		}
+
+		if (_visibilityMask) {
+			Anubis::GL::activeTexture(0x84C4); // GL_TEXTURE4
+			glBindTexture(GL_TEXTURE_2D, _visibilityMask->getNativeHandle());
+		}
+
+		Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
 
 		Anubis::GL::bindVertexArray(geometry._vertexArray);
 		glDrawElements(GL_TRIANGLES, geometry._indexCount, GL_UNSIGNED_INT, nullptr);

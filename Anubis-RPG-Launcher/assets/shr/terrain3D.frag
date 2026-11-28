@@ -24,6 +24,10 @@ uniform sampler2D uShadowMap;
 uniform float uShadowStrength;	// 0 = no shadows, 1 = black shadows
 uniform int uShadowSamples;		// 1 = one sample, 3 = 3x3
 
+uniform sampler2D uVisibilityMask;
+uniform vec2 uPlayerPosition;
+uniform float uVisibilityRadius;
+
 #define SEA_BOTTOM 0
 #define BEACH 1
 #define GRASS 2
@@ -164,4 +168,10 @@ void main()
 
     fragColor = vec4(color, 1.0);
     fragColor.rgb *= 1.0 - uShadowStrength * shadowAmount();
+
+    float explored = texture(uVisibilityMask, vTexCoord).r;
+    float distanceToPlayer = length(worldPos - uPlayerPosition);
+    float inRadius = 1.0 - smoothstep(uVisibilityRadius * 0.75, uVisibilityRadius, distanceToPlayer);
+
+    fragColor.rgb *= max(explored * 0.5, inRadius);
 }

@@ -10,6 +10,7 @@ public:
 
 	PlayerState _state;
 	PlayerDirection _direction;
+	float _visibilityRadius;
 
 	std::shared_ptr<Game::Path> _path;
 

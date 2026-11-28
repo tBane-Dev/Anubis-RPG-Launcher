@@ -36,6 +36,7 @@ namespace Game {
 		// shared edge points get the values of the existing neighbours
 		stitchChunk(chunk);
 		chunk->updateSplatTextures();
+		chunk->updateVisibilityTexture();
 
 		// neighbours too - their normals on the edge use the heights of the new chunk
 		for (int yy = -1; yy <= 1; yy++) {
@@ -343,6 +344,35 @@ namespace Game {
 		glDisable(GL_BLEND);
 	}
 
+	void Map::updateFogOfWar() {
+
+		std::shared_ptr<Player> player = Game::module->_player;
+
+		if (!player)
+			return;
+
+		sf::Vector2f position = player->_position;
+		sf::Vector2f delta = position - _fogPosition;
+
+		// not every frame - only when the player moved a few units
+		if (delta.x * delta.x + delta.y * delta.y < 16.f)
+			return;
+
+		_fogPosition = position;
+		float radius = player->_visibilityRadius;
+
+		for (auto& chunk : _chunks) {
+			sf::Vector2f chunkPosition = chunk->getWorldPosition();
+			float size = chunk->getSize();
+
+			if (chunkPosition.x > position.x + radius) continue;
+			if (chunkPosition.y > position.y + radius) continue;
+			if (chunkPosition.x + size < position.x - radius) continue;
+			if (chunkPosition.y + size < position.y - radius) continue;
+
+			chunk->updateVisibilityMask(position, radius);
+		}
+	}
 
 	void Map::saveFromProject(std::ofstream& file) {
 		BinaryWriter writer(file);
@@ -417,6 +447,7 @@ namespace Game {
 
 		for (auto& chunk : _chunks) {
 			chunk->updateSplatTextures();
+			chunk->updateVisibilityTexture();
 			chunk->generateVertexBuffer();
 		}
 
@@ -614,6 +645,8 @@ namespace Game {
 		if (Game::module->_camera->_isMoving || Game::module->_scene->_cameraIsMoving)
 			module->setVisibleChunks();
 
+		updateFogOfWar();
+
 		// the point on the map in the middle of the screen (where the 3D camera looks)
 		std::shared_ptr<Anubis::Scene> scene = Game::module->_scene;
 		sf::Vector2u windowSize = Anubis::render_window->getSize();
@@ -717,6 +750,11 @@ namespace Game {
 		shader->setUniform("uShadowMap", 1);
 		shader->setUniform("uShadowStrength", 0.45f);
 		shader->setUniform("uShadowSamples", map_editor->_scene->_shadowSamples);
+		shader->setUniform("uVisibilityMask", 4);
+		if (Game::module->_player) {
+			shader->setUniform("uPlayerPosition", Game::module->_player->_position);
+			shader->setUniform("uVisibilityRadius", Game::module->_player->_visibilityRadius);
+		}
 
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);
@@ -747,6 +785,8 @@ namespace Game {
 		Anubis::GL::activeTexture(0x84C2); // GL_TEXTURE2
 		glBindTexture(GL_TEXTURE_2D, 0);
 		Anubis::GL::activeTexture(0x84C3); // GL_TEXTURE3
+		glBindTexture(GL_TEXTURE_2D, 0);
+		Anubis::GL::activeTexture(0x84C4); // GL_TEXTURE4
 		glBindTexture(GL_TEXTURE_2D, 0);
 		Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
 
