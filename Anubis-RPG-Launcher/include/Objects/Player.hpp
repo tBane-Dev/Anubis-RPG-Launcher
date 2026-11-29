@@ -17,5 +17,7 @@ public:
 	Player(std::weak_ptr<GameObject> prefab);
 	~Player();
 
+	virtual void setPosition(sf::Vector2f position);
+
 	virtual void update();
 };

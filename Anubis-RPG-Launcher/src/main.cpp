@@ -127,9 +127,9 @@ int main() {
     Game::module->createScene();
     Game::module->createMap(5, 3);
     Game::module->createGameObjects();
+    Game::module->createPlayer();
     Game::module->createCamera();
     Game::module->createCursorOnMap();
-    Game::module->createPlayer();
 
     // cursor
     Anubis::cursor = std::make_shared<Anubis::Cursor>();
@@ -156,6 +156,8 @@ int main() {
                 Game::module->_game_objects->loadFromProject(file, loader);
                 loader->end();
                 Game::module->createPlayer();
+                Game::module->createCamera();
+                Game::module->createCursorOnMap();
                 Game::module->setVisibleChunks();
             }
 

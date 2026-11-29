@@ -51,7 +51,42 @@ namespace Game {
 
 		_camera = std::make_shared<CameraOnMap>();
 
-		_camera->_position = sf::Vector2f((float)(_map->getRect().size.x / 2), (float)(_map->getRect().size.y / 2));
+		if (!_scene) {
+			_camera->update();
+			DebugError(L"Cant positioning Camera because Scene is not created");
+			return;
+		}
+
+		if (!Game::module->_map) {
+			_camera->update();
+			DebugError(L"Cant positioning Camera because Map is not created");
+			return;
+		}
+
+		// positioning using map
+		float targetX = (float)_map->getRect().size.x / 2.0f;
+		float targetZ = (float)_map->getRect().size.y / 2.0f;
+		float targetY = _map->getHeight(targetX, targetZ);
+
+		float pitch = _scene->_cameraXAngle * 3.14159265f / 180.0f;
+		float yaw = _scene->_cameraYAngle * 3.14159265f / 180.0f;
+		float dist = _scene->_cameraRadius * _scene->_cameraZoom;
+
+		_scene->_camera->_position.x = targetX - std::sin(yaw) * std::cos(pitch) * dist;
+		_scene->_camera->_position.y = targetY + std::sin(pitch) * dist;
+		_scene->_camera->_position.z = targetZ + std::cos(yaw) * std::cos(pitch) * dist;
+		
+		// positioning using player
+		if (_player) {
+			targetX = _player->getPosition().x;
+			targetZ = _player->getPosition().y;
+			targetY = Game::module->_map->getHeight(targetX, targetZ);
+
+			_scene->_camera->_position.x = targetX - std::sin(yaw) * std::cos(pitch) * dist;
+			_scene->_camera->_position.y = targetY + std::sin(pitch) * dist;
+			_scene->_camera->_position.z = targetZ + std::cos(yaw) * std::cos(pitch) * dist;
+		}
+		
 		_camera->update();
 	}
 
@@ -61,7 +96,7 @@ namespace Game {
 	
 	void Module::createPlayer() {
 		_player = std::make_shared<Player>(Anubis::prefabs_manager->getPrefab(L"dziobak"));
-		_player->setPosition(sf::Vector2f(0, 0));
+		_player->setPosition(sf::Vector2f(3*256 + 64, 4*256 + 192));
 		_game_objects->addGameObject(_player);
 	}
 

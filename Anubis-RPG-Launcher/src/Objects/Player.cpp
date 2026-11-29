@@ -10,6 +10,7 @@
 
 Player::Player(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
 
+
 	_type = ObjectType::Player;
 	_state = PlayerState::Moving;
 
@@ -22,11 +23,26 @@ Player::Player(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
 	_path->setEndPoint(sf::Vector2i(_position));
 	_path->generatePath();
 
-	
 }
 
 Player::~Player() {
 
+}
+
+void Player::setPosition(sf::Vector2f position) {
+	_position = position;
+
+	if (_model) {
+		_model->_position.x = _position.x;
+		_model->_position.z = _position.y;
+		_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
+	}
+
+	if (_path) {
+		_path->setStartPoint(sf::Vector2i(_position));
+		_path->setEndPoint(sf::Vector2i(_position));
+		_path->generatePath();
+	}
 }
 
 void Player::update() {
