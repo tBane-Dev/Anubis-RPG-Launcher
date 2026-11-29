@@ -133,6 +133,52 @@ namespace Game {
 			});
 	}
 
+	void Module::modelsExploring() {
+		for (auto& object : _game_objects->_visiblePlacedGameObjects) {
+
+			if (!object->_model) continue;
+
+			if (object->_type == ObjectType::Player || !_player) {
+				object->_model->_isExplored = true;
+				object->_model->_castsShadow = true;
+				object->_model->_brightness = 1.0f;
+				continue;
+			}
+
+			sf::Vector2f diff = object->_position - _player->getPosition();
+			float distance = std::sqrt(diff.x * diff.x + diff.y * diff.y);
+
+			float fadeStart = _player->_visibilityRadius * 0.85f;
+			float fadeEnd = _player->_visibilityRadius;
+			float inRadius = 1.2f - std::clamp((distance - fadeStart) / (fadeEnd - fadeStart), 0.0f, 1.0f);
+
+			float modelRadius = 0.0f;
+			for (auto& mesh : object->_model->_meshes) {
+				if (!mesh || !mesh->_geometry) continue;
+
+				float x = std::max(std::abs(mesh->_geometry->_boundsMin.x), std::abs(mesh->_geometry->_boundsMax.x));
+				float z = std::max(std::abs(mesh->_geometry->_boundsMin.z), std::abs(mesh->_geometry->_boundsMax.z));
+				modelRadius = std::max(modelRadius, std::max(x, z));
+			}
+			modelRadius *= object->_model->_scale;
+
+			bool inSight = distance < fadeStart + modelRadius;
+
+			if (object->_type == ObjectType::Monster) {
+				object->_model->_isExplored = inSight;
+				object->_model->_castsShadow = inSight;
+				object->_model->_brightness = inRadius;
+			}
+			else {
+				if (inSight)
+					object->_model->_isExplored = true;
+
+				object->_model->_castsShadow = object->_model->_isExplored;
+				object->_model->_brightness = std::max(0.5f, inRadius);
+			}
+		}
+	}
+
 	void Module::cursorHover() {
 
 		Main::Module::cursorHover();
@@ -164,6 +210,8 @@ namespace Game {
 		_game_objects->update();
 
 		_scene->update();
+
+		modelsExploring();
 	}
 
 	void Module::draw() {

@@ -9,6 +9,8 @@
 #include <unordered_set>
 #include <algorithm>
 #include <functional>
+#include "ModulesManager.hpp"
+#include "Modules/Game/Module.hpp"
 
 namespace Anubis {
 
@@ -291,14 +293,17 @@ namespace Anubis {
 			if (!model)
 				continue;
 
-			GLfloat* color = normalColor;
+			if (!model || !model->_isExplored)
+				continue;
 
+			GLfloat* color = normalColor;
 			if (hovered.count(model))
 				color = hoveredColor;
 			else if (highlighted.count(model))
 				color = highlightedColor;
 
-			drawModelFast(*model, color, nullptr);
+			GLfloat tint[4] = { color[0] * model->_brightness, color[1] * model->_brightness, color[2] * model->_brightness, color[3] };
+			drawModelFast(*model, tint, nullptr);
 		}
 
 		endModelPass();
@@ -614,7 +619,7 @@ namespace Anubis {
 		float casterLimit = radius + 300.f;
 
 		std::function<bool(std::shared_ptr<Model3D>&)> isCaster = [&](std::shared_ptr<Model3D>& model) {
-			if (!model)
+			if (!model || !model->_castsShadow)
 				return false;
 
 			// Light space: the shadow map covers |side|, |up| <= radius around the center.
@@ -854,6 +859,7 @@ namespace Anubis {
 	}
 
 	int Scene::getHoveredModelId(sf::Vector2i screenPixel) {
+
 		sf::Vector2u size = render_window->getSize();
 		sf::Vector2i mouse = screenPixel;
 
@@ -930,7 +936,7 @@ namespace Anubis {
 		if (beginModelPass(view, projection, true, true)) {
 
 			for (auto& model : _models) {
-				if (!model || model->_id < 0 || model->_id > 0xFFFFFE || !model->_isSelectable)
+				if (!model || !model->_isExplored || model->_id < 0 || model->_id > 0xFFFFFE || !model->_isSelectable)
 					continue;
 
 				// Model id + 1 encoded in RGB (0 = nothing under the cursor).

@@ -16,7 +16,7 @@ Player::Player(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
 
 	_direction = PlayerDirection::Down;
 
-	_visibilityRadius = 384.0f;
+	_visibilityRadius = 384.0f * 2.0f;
 
 	_path = std::make_shared<Game::Path>();
 	_path->setStartPoint(sf::Vector2i(_position));
@@ -58,14 +58,15 @@ void Player::update() {
 		float moveSpeed = 32.0f;
 
 		if (!_model->_animations.empty()) {
+			float speedFactor = 2.0f;
 			float stepLength = (float)std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock())->_stepSize / 4.0f;
 			float moveStep = 32.f / 2.0f / stepLength;
-			moveSpeed = moveStep / interval * 0.5f;
+			moveSpeed = moveStep / interval * 0.5f * speedFactor;
 			float duration = _model->_animations[0]._duration;
 
 			_model->_player._index = 0;
 			_model->_player._loop = true;
-			_model->_player._speed = duration / (4.0f * interval) * 0.5f;
+			_model->_player._speed = duration / (4.0f * interval) * 0.5f * speedFactor;
 		}
 
 		if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && Game::module->_cursor_on_map->_isOnTerrain) {

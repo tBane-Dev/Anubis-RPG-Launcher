@@ -374,6 +374,25 @@ namespace Game {
 		}
 	}
 
+	bool Map::isExplored(sf::Vector2f position) {
+		int tileX = (int)(position.x / Tile::tileSize);
+		int tileY = (int)(position.y / Tile::tileSize);
+
+		std::shared_ptr<Chunk> chunk = getChunkByTileGlobalCoords(tileX, tileY);
+		if (!chunk)
+			return false;
+
+		sf::Vector2f chunkPosition = chunk->getWorldPosition();
+		float step = chunk->getWeightStep();
+
+		int x = (int)std::round((position.x - chunkPosition.x) / step);
+		int y = (int)std::round((position.y - chunkPosition.y) / step);
+		x = std::clamp(x, 0, Chunk::weightsCols - 1);
+		y = std::clamp(y, 0, Chunk::weightsCols - 1);
+
+		return chunk->_visibility[y * Chunk::weightsCols + x] > 127;
+	}
+
 	void Map::saveFromProject(std::ofstream& file) {
 		BinaryWriter writer(file);
 

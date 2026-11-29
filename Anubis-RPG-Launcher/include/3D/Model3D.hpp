@@ -27,7 +27,13 @@ namespace Anubis {
 		sf::Vector3f _position;
 		Quaternion _rotation;
 		float _scale;
+
+		float _brightness;
+		bool _isExplored;
+		bool _castsShadow;
+
 		float _windStrength;
+
 		bool _isSelectable;
 		bool _isAnimating;
 

@@ -29,6 +29,7 @@ namespace Game {
 		void createCursorOnMap();
 		void createPlayer();
 		void setVisibleChunks();
+		void modelsExploring();
 
 		void cursorHover();
 		void handleEvent(const sf::Event& event);

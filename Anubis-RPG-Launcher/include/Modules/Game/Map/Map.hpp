@@ -53,6 +53,7 @@ namespace Game {
 		float getDistanceToWater(sf::Vector2f position, int kind, sf::Vector2f& nearest);
 
 		void updateFogOfWar();
+		bool isExplored(sf::Vector2f position);
 
 		void saveFromProject(std::ofstream& file);
 		void loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader);
