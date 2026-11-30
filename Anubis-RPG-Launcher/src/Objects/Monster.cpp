@@ -7,7 +7,7 @@
 #include "ShadersManager.hpp"
 
 
-MonsterPrefab::MonsterPrefab(std::wstring name, sf::Vector2i origin, int stepSize, std::shared_ptr<Collider> collider, std::shared_ptr<Mesh> mesh, std::weak_ptr<Anubis::Model3D> model) : GameObject(name, origin, collider, mesh, model) {
+MonsterPrefab::MonsterPrefab(std::wstring name, sf::Vector2i origin, int stepSize, std::shared_ptr<Collider> collider, std::weak_ptr<Anubis::Model3D> model) : GameObject(name, origin, collider, model) {
 	_type = ObjectType::Monster;
 	_stepSize = stepSize;
 
