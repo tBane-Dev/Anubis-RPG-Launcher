@@ -23,7 +23,6 @@ namespace Game {
         // Shared by placed objects and the placement preview of CursorOnMap.
         static float getModelScale(const std::shared_ptr<GameObject>& prefab);
         static float getModelWind(const std::shared_ptr<GameObject>& prefab);
-        static sf::Vector3f getModelPosition(const std::shared_ptr<GameObject>& prefab, sf::Vector2i position);
         static std::shared_ptr<Anubis::Model3D> createModel(const std::shared_ptr<GameObject>& prefab);
 
         void removeGameObjectsByPrefab(std::weak_ptr<GameObject> prefab);

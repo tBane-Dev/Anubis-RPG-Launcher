@@ -116,34 +116,6 @@ namespace Game {
 		return windStrength * 0.5f;
 	}
 
-
-	sf::Vector3f PlacedGameObjects::getModelPosition(const std::shared_ptr<GameObject>& prefab, sf::Vector2i position) {
-
-		float x = float(position.x);
-		float z = float(position.y);
-
-		if (prefab) {
-			auto collider = prefab->getCollider();
-
-			if (prefab->_name == L"hunter_tent" && collider) { x += collider->getRect().position.x / 10 + collider->getRect().size.x / 20; }
-
-			if (prefab->_type != ObjectType::Monster && collider) {
-				if (collider->_type == ColliderType::Circular) {
-					x += prefab->getOrigin().x;
-					z += prefab->getOrigin().y;
-				}
-				else {
-					// TO-DO - to rewrite
-					x += collider->getRect().size.x / 2;
-					z += collider->getRect().size.y / 2;
-				}
-			}
-		}
-
-		// The model stands on the terrain surface.
-		return sf::Vector3f(x, Game::module->_map->getHeight(x, z), z);
-	}
-
 	std::shared_ptr<Anubis::Model3D> PlacedGameObjects::createModel(const std::shared_ptr<GameObject>& prefab) {
 
 		if (!prefab || !Anubis::prefabs_manager)
@@ -169,7 +141,11 @@ namespace Game {
 
 		object->_model->_scale = getModelScale(prefab);
 		object->_model->_windStrength = getModelWind(prefab);
-		object->_model->_position = getModelPosition(prefab, sf::Vector2i(object->getPosition()));
+		object->_model->_position = sf::Vector3f(
+			object->getPosition().x, 
+			Game::module->_map->getHeight(object->getPosition().x, object->getPosition().y), 
+			object->getPosition().y
+		);
 
 		// Models of placed objects take part in 3D picking (click and rect selection).
 		object->_model->_isSelectable = true;
