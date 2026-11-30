@@ -207,7 +207,7 @@ namespace Game {
 			chunk->_isVisible = false;
 
 		_visibleChunks.clear();
-		Game::module->_game_objects->_visiblePlacedGameObjects.clear();
+		Game::module->_game_objects->_placedGameObjectsOnScreen.clear();
 
 		Game::module->_scene->setProjection();
 		Game::module->_scene->setCamera();
@@ -441,7 +441,7 @@ namespace Game {
 		_visibleChunks.clear();
 		_chunks.clear();
 		_waters.clear();
-		Game::module->_game_objects->_visiblePlacedGameObjects.clear();
+		Game::module->_game_objects->_placedGameObjectsOnScreen.clear();
 
 		int chunksCount = loader->counts.chunksCount;
 

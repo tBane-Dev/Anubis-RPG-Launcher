@@ -14,7 +14,7 @@
 namespace Game {
 
 	PlacedGameObjects::PlacedGameObjects() {
-		_visiblePlacedGameObjects.clear();
+		_placedGameObjectsOnScreen.clear();
 	}
 
 	PlacedGameObjects::~PlacedGameObjects() {
@@ -23,10 +23,10 @@ namespace Game {
 
 	void PlacedGameObjects::addGameObject(std::weak_ptr<PlacedGameObject> placedGameObject) {
 
-		if (std::find(_visiblePlacedGameObjects.begin(), _visiblePlacedGameObjects.end(), placedGameObject.lock()) != _visiblePlacedGameObjects.end())
+		if (std::find(_placedGameObjectsOnScreen.begin(), _placedGameObjectsOnScreen.end(), placedGameObject.lock()) != _placedGameObjectsOnScreen.end())
 			return;
 
-		_visiblePlacedGameObjects.emplace_back(placedGameObject.lock());
+		_placedGameObjectsOnScreen.emplace_back(placedGameObject.lock());
 		if (placedGameObject.lock()->_model != nullptr) {
 
 			updateModelTransform(placedGameObject.lock());
@@ -162,7 +162,7 @@ namespace Game {
 			Game::module->_scene->removeModel(objectToRemove->_model);
 		}
 
-		std::erase_if(_visiblePlacedGameObjects,
+		std::erase_if(_placedGameObjectsOnScreen,
 			[&](const std::shared_ptr<PlacedGameObject>& object)
 			{
 				return object == objectToRemove;
@@ -176,7 +176,7 @@ namespace Game {
 		if (!prefabPtr)
 			return;
 
-		std::erase_if(_visiblePlacedGameObjects,
+		std::erase_if(_placedGameObjectsOnScreen,
 			[&](const std::shared_ptr<PlacedGameObject>& object)
 			{
 				if (!object)
@@ -280,7 +280,7 @@ namespace Game {
 
 		BinaryReader reader(file);
 
-		_visiblePlacedGameObjects.clear();
+		_placedGameObjectsOnScreen.clear();
 
 		int objectsCount = loader->counts.gameObjectsCount;
 
@@ -339,7 +339,7 @@ namespace Game {
 
 	void PlacedGameObjects::update() {
 
-		for (auto& object : _visiblePlacedGameObjects) {
+		for (auto& object : _placedGameObjectsOnScreen) {
 			object->update();
 		}
 	}

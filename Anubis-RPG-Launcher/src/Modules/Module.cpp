@@ -108,7 +108,7 @@ namespace Game {
 		}
 			
 	
-		auto& visibleObjects = Game::module->_game_objects->_visiblePlacedGameObjects;
+		auto& placedGameObjectsOnScreen = Game::module->_game_objects->_placedGameObjectsOnScreen;
 
 		for (const auto& selectedObject : Game::module->_cursor_on_map->_selectedObjects) {
 
@@ -116,8 +116,8 @@ namespace Game {
 			if (!object)
 				continue;
 
-			if (std::find(visibleObjects.begin(), visibleObjects.end(), object) == visibleObjects.end()) {
-				visibleObjects.emplace_back(selectedObject->_object);
+			if (std::find(placedGameObjectsOnScreen.begin(), placedGameObjectsOnScreen.end(), object) == placedGameObjectsOnScreen.end()) {
+				placedGameObjectsOnScreen.emplace_back(selectedObject->_object);
 			}
 		}
 
@@ -125,16 +125,16 @@ namespace Game {
 		std::erase_if(_scene->_models,
 			[&](const std::shared_ptr<Anubis::Model3D>& model)
 			{
-				return std::find_if(visibleObjects.begin(), visibleObjects.end(),
+				return std::find_if(placedGameObjectsOnScreen.begin(), placedGameObjectsOnScreen.end(),
 					[&](const std::shared_ptr<PlacedGameObject>& object)
 					{
 						return object && object->_model == model;
-					}) == visibleObjects.end();
+					}) == placedGameObjectsOnScreen.end();
 			});
 	}
 
 	void Module::modelsExploring() {
-		for (auto& object : _game_objects->_visiblePlacedGameObjects) {
+		for (auto& object : _game_objects->_placedGameObjectsOnScreen) {
 
 			if (!object->_model) continue;
 

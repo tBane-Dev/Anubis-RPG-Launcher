@@ -11,7 +11,7 @@ namespace Game {
         std::array<float, 16> _billboard;
         const sf::Texture* _boundTexture = nullptr;
 
-        std::vector<std::shared_ptr<PlacedGameObject>> _visiblePlacedGameObjects;
+        std::vector<std::shared_ptr<PlacedGameObject>> _placedGameObjectsOnScreen;
 
         PlacedGameObjects();
         ~PlacedGameObjects();

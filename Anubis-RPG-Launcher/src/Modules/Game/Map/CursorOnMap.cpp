@@ -61,7 +61,7 @@ namespace Game {
 
 	std::shared_ptr<PlacedGameObject> CursorOnMap::getObjectUnderCursor() {
 
-		std::vector<std::shared_ptr<PlacedGameObject>>& objects = Game::module->_game_objects->_visiblePlacedGameObjects;
+		std::vector<std::shared_ptr<PlacedGameObject>>& objects = Game::module->_game_objects->_placedGameObjectsOnScreen;
 
 		// Only 3D models are selectable. Picking returns the model nearest to the camera.
 		int id = Game::module->_scene->getHoveredModelId(_position);
