@@ -25,11 +25,14 @@ Monster::Monster(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
 	_state = MonsterState::Moving;
 
 	_basePosition = sf::Vector2f(0.0f, 0.0f);
-	_direction = Direction::Down;
+	
+	_angle = 0.0f;
+	_timer = 0.0f;
 
 	_path = std::make_shared<Game::Path>();
-	_path->setStartPoint(sf::Vector2i(_position));
-	_path->setEndPoint(sf::Vector2i(_position));
+	_path->_onlyExplored = false;
+	_path->setStartPoint(_position);
+	_path->setEndPoint(_position);
 	_path->generatePath();
 }
 
@@ -46,8 +49,8 @@ void Monster::setPosition(sf::Vector2f position) {
 
 	_basePosition = position;
 
-	_path->setStartPoint(sf::Vector2i(_position));
-	_path->setEndPoint(sf::Vector2i(_position));
+	_path->setStartPoint(_position);
+	_path->setEndPoint(_position);
 	_path->generatePath();
 }
 
@@ -72,68 +75,83 @@ void Monster::update() {
 			_model->_player._speed = duration / (4.0f * interval) * 0.5f;
 		}
 
-		if (_path->isEmpty() || _position == sf::Vector2f(_path->getEndPoint())) {
-			_path->setStartPoint(sf::Vector2i(_position));
-			sf::Vector2i endPoint = sf::Vector2i(_basePosition);
-			int r = 16;
-			endPoint.x += (rand() % (2 * r + 1) - r) * Game::Tile::tileSize;
-			endPoint.y += (rand() % (2 * r + 1) - r) * Game::Tile::tileSize;
-			_path->setEndPoint(endPoint);
-			_path->generatePath();
+		float dt = Anubis::deltaTime.asSeconds();
+
+		// new target after a short rest
+		if (_path->isEmpty()) {
+			_timer -= dt;
+
+			if (_timer <= 0.0f) {
+				float r = 16.0f * (float)Game::Tile::tileSize;
+				sf::Vector2f endPoint = _basePosition;
+				endPoint.x += ((float)rand() / (float)RAND_MAX * 2.0f - 1.0f) * r;
+				endPoint.y += ((float)rand() / (float)RAND_MAX * 2.0f - 1.0f) * r;
+
+				_path->setStartPoint(_position);
+				_path->setEndPoint(endPoint);
+				_path->generatePath();
+				_timer = 1.0f + (float)(rand() % 300) / 100.0f;
+			}
 		}
 
-		float distance = moveSpeed * Anubis::deltaTime.asSeconds();
+		// move
+		float distance = moveSpeed * dt;
+		float targetAngle = _angle;
 		int guard = 0;
 
-		while (distance > 0.0f && guard < 16 && !_path->isEmpty() && _position != sf::Vector2f(_path->getEndPoint())) {
+		while (distance > 0.0f && guard < 16 && !_path->isEmpty()) {
 			guard++;
 
-			sf::Vector2f target = sf::Vector2f(_path->getStartPoint());
+			sf::Vector2f target = _path->getCurrentPoint();
 			sf::Vector2f diff = target - _position;
-			float step = 0.0f;
+			float length = std::sqrt(diff.x * diff.x + diff.y * diff.y);
 
-			if (diff.y > 0.0f) {
-				step = std::min(diff.y, distance);
-				_position.y += step;
-				_direction = Direction::Down;
-			}
-			else if (diff.y < 0.0f) {
-				step = std::min(-diff.y, distance);
-				_position.y -= step;
-				_direction = Direction::Up;
-			}
-			else if (diff.x > 0.0f) {
-				step = std::min(diff.x, distance);
-				_position.x += step;
-				_direction = Direction::Right;
-			}
-			else if (diff.x < 0.0f) {
-				step = std::min(-diff.x, distance);
-				_position.x -= step;
-				_direction = Direction::Left;
-			}
+			if (length > 0.001f)
+				targetAngle = std::atan2(diff.x, diff.y);
 
-			distance -= step;
-
-			if (_position == target)
+			if (length <= distance) {
+				_position = target;
+				distance -= length;
 				_path->nextPoint();
+			}
+			else {
+				_position += diff / length * distance;
+				distance = 0.0f;
+			}
 		}
 
-		float angle = 0.0f;
-		if (_direction == Direction::Down)  angle = 0.0f;
-		if (_direction == Direction::Up)    angle = 180.0f;
-		if (_direction == Direction::Left)  angle = -90.0f;
-		if (_direction == Direction::Right) angle = 90.0f;
-		float rad = angle * 3.14159265f / 180.0f;
+		// turn
+		float turnSpeed = 8.0f;
+		float delta = targetAngle - _angle;
+		while (delta > 3.14159265f) delta -= 2.0f * 3.14159265f;
+		while (delta < -3.14159265f) delta += 2.0f * 3.14159265f;
+
+		float turnStep = turnSpeed * dt;
+		if (std::abs(delta) <= turnStep)
+			_angle = targetAngle;
+		else
+			_angle += (delta > 0.0f) ? turnStep : -turnStep;
 
 		_model->_rotation = Anubis::Quaternion{
-			std::cos(rad * 0.5f),
+			std::cos(_angle * 0.5f),
 			0.0f,
-			std::sin(rad * 0.5f),
+			std::sin(_angle * 0.5f),
 			0.0f
 		};
 
+		// stop the animation when standing
+		if (_path->isEmpty()) {
+			if (_model->_isAnimating) {
+				_model->_player._time = 0.0f;
+				_model->updateAnimation(0.0f);
+				_model->_isAnimating = false;
+			}
+		}
+		else
+			_model->_isAnimating = true;
+
 		_model->_position.x = _position.x;
+		_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
 		_model->_position.z = _position.y;
 	}
 

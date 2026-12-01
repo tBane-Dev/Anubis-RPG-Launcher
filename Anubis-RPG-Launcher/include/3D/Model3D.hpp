@@ -65,6 +65,8 @@ namespace Anubis {
 		bool updateAnimation(float deltaSeconds);
 		bool applyAnimationPose();
 
+		float getRadius();
+
 		void handleEvent(const sf::Event& event);
 		void update();
 	};

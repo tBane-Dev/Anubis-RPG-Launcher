@@ -14,13 +14,14 @@ Player::Player(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
 	_type = ObjectType::Player;
 	_state = PlayerState::Moving;
 
-	_direction = PlayerDirection::Down;
+	_angle = 0.0f;
+	_pathCheckTimer = 0.0f;
 
 	_visibilityRadius = 384.0f * 2.0f;
 
 	_path = std::make_shared<Game::Path>();
-	_path->setStartPoint(sf::Vector2i(_position));
-	_path->setEndPoint(sf::Vector2i(_position));
+	_path->setStartPoint(_position);
+	_path->setEndPoint(_position);
 	_path->generatePath();
 
 }
@@ -39,8 +40,8 @@ void Player::setPosition(sf::Vector2f position) {
 	}
 
 	if (_path) {
-		_path->setStartPoint(sf::Vector2i(_position));
-		_path->setEndPoint(sf::Vector2i(_position));
+		_path->setStartPoint(_position);
+		_path->setEndPoint(_position);
 		_path->generatePath();
 	}
 }
@@ -51,6 +52,26 @@ void Player::update() {
 	if (!_model) return;
 
 	_model->update();
+
+	if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && Game::module->_cursor_on_map->_isOnTerrain) {
+		sf::Vector3f world = Game::module->_cursor_on_map->_worldPosition;
+		sf::Vector2f endPoint = sf::Vector2f(world.x, world.z);
+		sf::Vector2f change = endPoint - _path->getEndPoint();
+
+		if (change.x * change.x + change.y * change.y > 64.0f) {
+			_path->setStartPoint(_position);
+			_path->setEndPoint(endPoint);
+			_path->generatePath();
+			_pathCheckTimer = 0.0f;
+
+			if (!_model->_isAnimating) {
+				_model->_player._time = 0.0f;
+				_model->_player._index = 0;
+				_model->updateAnimation(0.0f);
+				_model->_isAnimating = true;
+			}
+		}
+	}
 
 	if (_state == PlayerState::Moving) {
 
@@ -69,80 +90,79 @@ void Player::update() {
 			_model->_player._speed = duration / (4.0f * interval) * 0.5f * speedFactor;
 		}
 
-		if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && Game::module->_cursor_on_map->_isOnTerrain) {
+		float dt = Anubis::deltaTime.asSeconds();
 
-			sf::Vector3f world = Game::module->_cursor_on_map->_worldPosition;
+		// new obstacles discovered on the way
+		_pathCheckTimer += dt;
+		if (!_path->isEmpty() && _pathCheckTimer > 0.25f) {
+			_pathCheckTimer = 0.0f;
+			_path->collectObstacles();
 
-			sf::Vector2i startPoint = sf::Vector2i(
-				(int)(std::round(_position.x / Game::Tile::tileSize) * Game::Tile::tileSize),
-				(int)(std::round(_position.y / Game::Tile::tileSize) * Game::Tile::tileSize)
-			);
-
-			sf::Vector2i endPoint = sf::Vector2i(
-				(int)(std::round(world.x / Game::Tile::tileSize) * Game::Tile::tileSize),
-				(int)(std::round(world.z / Game::Tile::tileSize) * Game::Tile::tileSize)
-			);
-
-			if (endPoint != _path->getEndPoint()) {
-				_path->setStartPoint(startPoint);
-				_path->setEndPoint(endPoint);
+			if (!_path->canWalk(_position, _path->getCurrentPoint())) {
+				_path->setStartPoint(_position);
 				_path->generatePath();
 			}
 		}
 
-		float distance = moveSpeed * Anubis::deltaTime.asSeconds();
+		// move
+		float distance = moveSpeed * dt;
+		float targetAngle = _angle;
 		int guard = 0;
-		
-		while (distance > 0.0f && guard < 16 && !_path->isEmpty() && _position != sf::Vector2f(_path->getEndPoint())) {
+
+		while (distance > 0.0f && guard < 16 && !_path->isEmpty()) {
 			guard++;
-		
-			sf::Vector2f target = sf::Vector2f(_path->getStartPoint());
+
+			sf::Vector2f target = _path->getCurrentPoint();
 			sf::Vector2f diff = target - _position;
-			float step = 0.0f;
-		
-			if (diff.y > 0.0f) {
-				step = std::min(diff.y, distance);
-				_position.y += step;
-				_direction = PlayerDirection::Down;
-			}
-			else if (diff.y < 0.0f) {
-				step = std::min(-diff.y, distance);
-				_position.y -= step;
-				_direction = PlayerDirection::Up;
-			}
-			else if (diff.x > 0.0f) {
-				step = std::min(diff.x, distance);
-				_position.x += step;
-				_direction = PlayerDirection::Right;
-			}
-			else if (diff.x < 0.0f) {
-				step = std::min(-diff.x, distance);
-				_position.x -= step;
-				_direction = PlayerDirection::Left;
-			}
-		
-			distance -= step;
-		
-			if (_position == target)
+			float length = std::sqrt(diff.x * diff.x + diff.y * diff.y);
+
+			if (length > 0.001f)
+				targetAngle = std::atan2(diff.x, diff.y);
+
+			if (length <= distance) {
+				_position = target;
+				distance -= length;
 				_path->nextPoint();
+			}
+			else {
+				_position += diff / length * distance;
+				distance = 0.0f;
+			}
 		}
-		
-		float angle = 0.0f;
-		if (_direction == PlayerDirection::Down)  angle = 0.0f;
-		if (_direction == PlayerDirection::Up)    angle = 180.0f;
-		if (_direction == PlayerDirection::Left)  angle = -90.0f;
-		if (_direction == PlayerDirection::Right) angle = 90.0f;
-		float rad = angle * 3.14159265f / 180.0f;
-		
+
+		// turn
+		float turnSpeed = 10.0f;
+		float delta = targetAngle - _angle;
+		while (delta > 3.14159265f) delta -= 2.0f * 3.14159265f;
+		while (delta < -3.14159265f) delta += 2.0f * 3.14159265f;
+
+		float turnStep = turnSpeed * dt;
+		if (std::abs(delta) <= turnStep)
+			_angle = targetAngle;
+		else
+			_angle += (delta > 0.0f) ? turnStep : -turnStep;
+
 		_model->_rotation = Anubis::Quaternion{
-			std::cos(rad * 0.5f),
+			std::cos(_angle * 0.5f),
 			0.0f,
-			std::sin(rad * 0.5f),
+			std::sin(_angle * 0.5f),
 			0.0f
 		};
-		
+
+		if (_path->isEmpty()) {
+			if (_model->_isAnimating) {
+				_model->_player._time = 0.0f;
+				_model->updateAnimation(0.0f);
+				_model->_player._index = -1;
+				_model->_isAnimating = false;
+			}
+		}
+		else
+			_model->_isAnimating = true;
+
 		_model->_position.x = _position.x;
 		_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
 		_model->_position.z = _position.y;
+
 	}
 }

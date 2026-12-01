@@ -9,7 +9,8 @@ class Player : public PlacedGameObject {
 public:
 
 	PlayerState _state;
-	PlayerDirection _direction;
+	float _angle;
+	float _pathCheckTimer;
 	float _visibilityRadius;
 
 	std::shared_ptr<Game::Path> _path;

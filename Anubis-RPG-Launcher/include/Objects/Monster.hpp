@@ -18,7 +18,9 @@ public:
 
 	MonsterState _state;
 	sf::Vector2f _basePosition;
-	Direction _direction;
+	float _angle;
+	float _timer;
+	Direction _direction; // TO-DO - to remove
 
 	std::shared_ptr<Game::Path> _path;
 

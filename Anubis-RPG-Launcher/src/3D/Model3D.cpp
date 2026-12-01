@@ -291,6 +291,17 @@ namespace Anubis {
 		return applyAnimationPose();
 	}
 
+	float Model3D::getRadius() {
+		float radius = 0.0f;
+
+		for (auto& mesh : _meshes) {
+			if (!mesh || !mesh->_geometry) continue;
+			radius = std::max(radius, mesh->_geometry->_radius);
+		}
+
+		return radius * _scale;
+	}
+
 	void Model3D::handleEvent(const sf::Event& event) {
 
 		if (!_isSelectable)

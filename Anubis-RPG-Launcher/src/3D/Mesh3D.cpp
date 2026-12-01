@@ -268,6 +268,9 @@ namespace Anubis {
 				geometry->_boundsMax.x = std::max(geometry->_boundsMax.x, v._x);
 				geometry->_boundsMax.y = std::max(geometry->_boundsMax.y, v._y);
 				geometry->_boundsMax.z = std::max(geometry->_boundsMax.z, v._z);
+
+				float r = std::sqrt(v._x * v._x + v._z * v._z);
+				if (r > geometry->_radius) geometry->_radius = r;
 			}
 
 			geometry->_hasBounds = true;

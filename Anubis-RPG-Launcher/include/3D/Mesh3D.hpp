@@ -18,6 +18,7 @@ namespace Anubis {
 		sf::Vector3f _boundsMin = sf::Vector3f(0.f, 0.f, 0.f);
 		sf::Vector3f _boundsMax = sf::Vector3f(0.f, 0.f, 0.f);
 		bool _hasBounds = false;
+		float _radius = 0.f;
 
 		MeshGeometry() = default;
 		MeshGeometry(const MeshGeometry&) = delete;
