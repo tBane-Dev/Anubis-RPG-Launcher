@@ -73,25 +73,6 @@ namespace Anubis {
 		return (int)_models.size();
 	}
 
-
-
-	void ModelsManager::saveFromProject(std::ofstream& file) {
-
-		BinaryWriter writer(file);
-
-		for (auto& model : _models) {
-			if (!model)
-				continue;
-
-			writer.write_wstring(model->_name);
-
-			if (model->_glbData)
-				writer.write_data(*model->_glbData);
-			else
-				writer.write_int32(0);
-		}
-	}
-
 	void ModelsManager::loadFromProject(std::ifstream& file, std::shared_ptr<Loader>& loader) {
 
 		loader->setTitle(L"Loading Models ...");

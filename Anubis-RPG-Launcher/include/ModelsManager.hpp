@@ -22,7 +22,6 @@ namespace Anubis {
         void removeModel(int index);
         int getModelsCount();
 
-        void saveFromProject(std::ofstream& file);
         void loadFromProject(std::ifstream& file, std::shared_ptr<Loader>& loader);
     };
 

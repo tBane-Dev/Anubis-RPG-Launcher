@@ -28,7 +28,6 @@ namespace Game {
         void removeGameObjectsByPrefab(std::weak_ptr<GameObject> prefab);
         void replacePrefab(std::shared_ptr<GameObject> oldPrefab, std::shared_ptr<GameObject> newPrefab);
 
-        void saveFromProject(std::ofstream& file);
         void loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader);
 
         virtual void update();

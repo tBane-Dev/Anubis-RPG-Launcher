@@ -393,44 +393,6 @@ namespace Game {
 		return chunk->_visibility[y * Chunk::weightsCols + x] > 127;
 	}
 
-	void Map::saveFromProject(std::ofstream& file) {
-		BinaryWriter writer(file);
-
-		// chunks
-		for (auto& chunk : _chunks) {
-			writer.write_Vector2i(chunk->_coords);
-
-			for (auto& height : chunk->_heights)
-				writer.write_float(height);
-
-			writer.write_data(chunk->_weights);
-		}
-
-		// waters
-		writer.write_int32((int32_t)_waters.size());
-
-		for (auto& water : _waters) {
-			WaterState state = water->getState();
-				
-			writer.write_int32(state._kind);
-			writer.write_float(state._level);
-
-			writer.write_int32((int32_t)state._seeds.size());
-			for (auto& seed : state._seeds) {
-				writer.write_float(seed.x);
-				writer.write_float(seed.y);
-			}
-
-			writer.write_int32((int32_t)state._coords.size());
-			for (int i = 0; i < (int)state._coords.size(); i++) {
-				writer.write_Vector2i(state._coords[i]);
-				writer.write_data(state._fill[i]);
-				writer.write_data(state._added[i]);
-				writer.write_data(state._removed[i]);
-			}
-		}
-	}
-
 	void Map::loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader) {
 
 		loader->setTitle(L"Loading map ...");

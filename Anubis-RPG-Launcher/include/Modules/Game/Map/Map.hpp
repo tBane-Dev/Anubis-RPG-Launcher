@@ -55,7 +55,6 @@ namespace Game {
 		void updateFogOfWar();
 		bool isExplored(sf::Vector2f position);
 
-		void saveFromProject(std::ofstream& file);
 		void loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader);
 
 		void cursorHover();

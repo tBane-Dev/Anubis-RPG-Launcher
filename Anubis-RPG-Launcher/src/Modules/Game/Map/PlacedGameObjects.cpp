@@ -235,45 +235,6 @@ namespace Game {
 		
 	}
 
-	void PlacedGameObjects::saveFromProject(std::ofstream& file) {
-
-		BinaryWriter writer(file);
-
-		for (auto& chunk : Game::module->_map->_chunks) {
-			for (auto& object : chunk->_gameObjectsOnMap) {
-
-				if (!object) continue;
-
-				if (object->_type == ObjectType::None) {
-					writer.write_int8((int8_t)object->_type);
-					writer.write_Vector2i(sf::Vector2i(object->getPosition()));
-				}
-
-				else if (object->_type == ObjectType::Nature) {
-					std::shared_ptr<Nature> nature = std::dynamic_pointer_cast<Nature>(object);
-					if (nature) {
-						writer.write_int8((int8_t)nature->_type);
-						writer.write_wstring((!nature->_prefab.expired()) ? nature->_prefab.lock()->_name : L"");
-						writer.write_Vector2i(sf::Vector2i(nature->getPosition()));
-					}
-				}
-
-				else if (object->_type == ObjectType::Monster) {
-					std::shared_ptr<Monster> monster = std::dynamic_pointer_cast<Monster>(object);
-					if (monster) {
-						writer.write_int8((int8_t)monster->_type);
-						writer.write_wstring((!monster->_prefab.expired()) ? monster->_prefab.lock()->_name : L"");
-						writer.write_Vector2i(sf::Vector2i(monster->_basePosition));
-						writer.write_Vector2i(sf::Vector2i(monster->getPosition()));
-						writer.write_int8((int)monster->_direction);
-						writer.write_int8((int)monster->_state);
-					}
-				}
-			}
-		}
-
-	}
-
 	void PlacedGameObjects::loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader) {
 
 		loader->setTitle(L"Loading GameObjects ...");
@@ -303,6 +264,7 @@ namespace Game {
 				nature->setPosition(sf::Vector2f(reader.read_Vector2i()));
 				
 				if (prefab) {
+					nature->_model->_scale = getModelScale(prefab);
 					nature->_model->_position.x = nature->getPosition().x;
 					nature->_model->_position.y = 0;
 					nature->_model->_position.z = nature->getPosition().y;
@@ -321,6 +283,7 @@ namespace Game {
 				monster->setPosition(sf::Vector2f(reader.read_Vector2i()));
 
 				if (prefab) {
+					monster->_model->_scale = getModelScale(prefab);
 					monster->_model->_position.x = monster->getPosition().x;
 					monster->_model->_position.y = 0;
 					monster->_model->_position.z = monster->getPosition().y;

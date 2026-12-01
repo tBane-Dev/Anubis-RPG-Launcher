@@ -79,37 +79,6 @@ namespace Anubis {
         *it = newPrefab;
     }
 
-    void PrefabsManager::saveFromProject(std::ofstream& file) {
-
-        BinaryWriter writer(file);
-
-        for (auto& prefab : _prefabs) {
-
-            if (prefab->_type == ObjectType::Monster) {
-                std::shared_ptr<MonsterPrefab> monsterPrefab = std::dynamic_pointer_cast<MonsterPrefab>(prefab);
-                writer.write_int8((int)monsterPrefab->_type);
-                writer.write_wstring(monsterPrefab->_name);
-                saveCollider(monsterPrefab->getCollider(), file);
-                writer.write_Vector2i(monsterPrefab->_origin);
-                writer.write_int32(monsterPrefab->_stepSize);
-                writer.write_wstring(L"");
-            }
-
-            if (prefab->_type == ObjectType::Nature) {
-                std::shared_ptr<NaturePrefab> naturePrefab = std::dynamic_pointer_cast<NaturePrefab>(prefab);
-                writer.write_int8((int)naturePrefab->_type);
-                writer.write_wstring(naturePrefab->_name);
-                saveCollider(naturePrefab->getCollider(), file);
-                writer.write_Vector2i(naturePrefab->_origin);
-                writer.write_wstring(L"");
-            }
-
-
-
-        }
-
-    }
-
     void PrefabsManager::loadFromProject(std::ifstream& file, std::shared_ptr<Loader>& loader) {
 
         loader->setTitle(L"Loading prefabs ... ");
