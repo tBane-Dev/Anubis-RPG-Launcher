@@ -22,6 +22,7 @@
 #include "ModulesManager.hpp"
 #include "Modules/Game/Module.hpp"
 #include "SoundsManager.hpp"
+#include "MusicManager.hpp"
 
 #include <windows.h>
 #include <commdlg.h>
@@ -118,6 +119,7 @@ int main() {
     Anubis::GUI_manager = std::make_shared<Anubis::GUIManager>();
     Main::modules_manager = std::make_shared<Main::ModulesManager>();
     Anubis::sounds_manager = std::make_shared<Anubis::SoundsManager>();
+    Anubis::music_manager = std::make_shared<Anubis::MusicManager>();
 
     Anubis::renderIntro();
 
@@ -136,6 +138,9 @@ int main() {
     Anubis::cursor->setScene(Game::module->_scene);
 
     Game::module->setVisibleChunks();
+
+    // music
+    Anubis::music_manager->play(L"assets\\msc\\Lisette Amago - Crossroads LOOP.ogg");
 
     // load the test-map
     const std::filesystem::path path = L"world.anubis";
@@ -168,8 +173,6 @@ int main() {
             DebugError(L"Incorrect data: " + std::wstring(msg.begin(), msg.end()));
         }
     }
-
-    // Game::module->setVisibleChunks();
 
     // init FPS clock
     sf::Clock FPSClock;

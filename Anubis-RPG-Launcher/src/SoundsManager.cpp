@@ -75,17 +75,19 @@ namespace Anubis {
 		sf::Vector2f pixel;
 		bool playerOnScreen = scene->worldToScreen(playerPosition, pixel) && pixel.x >= 0.f && pixel.y >= 0.f && pixel.x < (float)windowSize.x && pixel.y < (float)windowSize.y;
 
+		float maxVolume = 50.0f;
+
 		for (auto& sound : _sounds) {
 			sf::Vector3f position = sound->getPosition();
 			float distance = (sf::Vector2f(position.x, position.z) - player).length();
 			float v = scene->_cameraRadius / (scene->_cameraRadius + distance);
-			float volume = 100.f * v;
+			float volume = maxVolume * v;
 
 			// the camera moved away from the player - the camera counts too, but the player gives min 80%
 			if (!playerOnScreen) {
 				float cameraDistance = (position - scene->_camera->_position).length();
 				float cameraV = scene->_cameraRadius / (scene->_cameraRadius + cameraDistance);
-				volume = std::clamp(100.f * cameraV, volume * 0.8f, volume);
+				volume = std::clamp(maxVolume * cameraV, volume * 0.8f, volume);
 			}
 
 			sound->setVolume(volume);
