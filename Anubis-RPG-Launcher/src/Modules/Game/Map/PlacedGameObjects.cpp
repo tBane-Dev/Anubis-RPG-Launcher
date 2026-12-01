@@ -279,18 +279,19 @@ namespace Game {
 				loader->nextStep(prefabName);
 				std::shared_ptr<GameObject> prefab = Anubis::prefabs_manager->getPrefab(prefabName);
 				std::shared_ptr<Monster> monster = std::make_shared<Monster>(prefab);
-				monster->_basePosition = sf::Vector2f(reader.read_Vector2i());
 				monster->setPosition(sf::Vector2f(reader.read_Vector2i()));
+				monster->_basePosition = sf::Vector2f(reader.read_Vector2i());
+				monster->_angle = reader.read_float();
+				monster->_timer = reader.read_float();
+				monster->_state = (MonsterState)reader.read_int8();
 
 				if (prefab) {
+					monster->_model = std::make_shared<Anubis::Model3D>(*prefab->_model.lock());
 					monster->_model->_scale = getModelScale(prefab);
 					monster->_model->_position.x = monster->getPosition().x;
 					monster->_model->_position.y = 0;
 					monster->_model->_position.z = monster->getPosition().y;
 				}
-
-				monster->_direction = (Direction)reader.read_int8();
-				monster->_state = (MonsterState)reader.read_int8();
 				std::shared_ptr<Chunk> chunk = Game::module->_map->getChunkByGlobalPosition(sf::Vector2i(monster->_basePosition));
 				if (chunk) chunk->addPlacedGameObject(monster);
 			}

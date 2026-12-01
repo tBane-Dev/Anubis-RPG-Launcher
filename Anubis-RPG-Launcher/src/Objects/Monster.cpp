@@ -56,9 +56,6 @@ void Monster::setPosition(sf::Vector2f position) {
 
 void Monster::update() {
 
-	// update 
-	_model->update();
-
 	if (_state == MonsterState::Moving) {
 
 		float interval = 0.125f;
@@ -164,5 +161,9 @@ void Monster::update() {
 	else {
 		std::shared_ptr<CircularCollider> c = std::dynamic_pointer_cast<CircularCollider>(_prefab.lock()->getCollider());
 		colliderRect = sf::IntRect(sf::Vector2i(_position.x - c->_radiusX, _position.y - c->_radiusY), sf::Vector2i(2 * c->_radiusX, 2 * c->_radiusY));
+	}
+
+	if (_model) {
+		_model->update();
 	}
 }

@@ -20,7 +20,6 @@ public:
 	sf::Vector2f _basePosition;
 	float _angle;
 	float _timer;
-	Direction _direction; // TO-DO - to remove
 
 	std::shared_ptr<Game::Path> _path;
 
