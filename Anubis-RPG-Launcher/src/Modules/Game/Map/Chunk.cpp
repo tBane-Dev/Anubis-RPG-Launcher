@@ -4,7 +4,6 @@
 #include "RenderWindow.hpp"
 #include "ShadersManager.hpp"
 #include "Time.hpp"
-#include "Objects/Collider.hpp"
 #include "Objects/Monster.hpp"
 #include "DebugLog.hpp"
 #include "3D/OpenGLBuffers.hpp"
@@ -257,27 +256,16 @@ namespace Game {
 			if (object->_type == ObjectType::Monster)
 				continue;
 
-			if (object->_prefab.expired())
+			if (!object->_model)
 				continue;
 
-			std::shared_ptr<Collider> collider = object->_prefab.lock()->getCollider();
 			int minX, minY, maxX, maxY;
+			float radius = object->_model->getRadius();
 
-			if (collider->_type == ColliderType::Rectangular) {
-				std::shared_ptr<RectangularCollider> rectangularCollider = std::dynamic_pointer_cast<RectangularCollider>(collider);
-				minX = object->_position.x + rectangularCollider->_rect.position.x;
-				minY = object->_position.y + rectangularCollider->_rect.position.y;
-				maxX = minX + rectangularCollider->_rect.size.x;
-				maxY = minY + rectangularCollider->_rect.size.y;
-			}
-
-			if (collider->_type == ColliderType::Circular) {
-				std::shared_ptr<CircularCollider> circularCollider = std::dynamic_pointer_cast<CircularCollider>(collider);
-				minX = object->_position.x - circularCollider->_radiusX;
-				minY = object->_position.y - circularCollider->_radiusY;
-				maxX = object->_position.x + circularCollider->_radiusX;
-				maxY = object->_position.y + circularCollider->_radiusY;
-			}
+			minX = object->_position.x - radius;
+			minY = object->_position.y - radius;
+			maxX = object->_position.x + radius;
+			maxY = object->_position.y + radius;
 
 			if (minX < _gameObjectsOnMapRect.position.x) { _gameObjectsOnMapRect.size.x += _gameObjectsOnMapRect.position.x - minX; _gameObjectsOnMapRect.position.x = minX; }
 			if (minY < _gameObjectsOnMapRect.position.y) { _gameObjectsOnMapRect.size.y += _gameObjectsOnMapRect.position.y - minY; _gameObjectsOnMapRect.position.y = minY; }

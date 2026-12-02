@@ -4,7 +4,6 @@
 #include "Objects/Nature.hpp"
 #include "BinaryWriter.hpp"
 #include "BinaryReader.hpp"
-#include "Objects/Collider.hpp"
 #include "ModelsManager.hpp" // TO-DO - must be a model manager
 
 namespace Anubis {
@@ -98,11 +97,8 @@ namespace Anubis {
 
                 std::wstring name = reader.read_wstring();
                 loader->nextStep(name);
-                std::shared_ptr<Collider> collider = loadCollider(file);
-                sf::Vector2i origin = reader.read_Vector2i();
                 int stepSize = reader.read_int32();
-                std::wstring animationsPath = reader.read_wstring();
-                std::shared_ptr<GameObject> prefab = std::make_shared<MonsterPrefab>(name, origin, stepSize, collider, Anubis::models_manager->getModel(name));
+                std::shared_ptr<GameObject> prefab = std::make_shared<MonsterPrefab>(name, stepSize, Anubis::models_manager->getModel(name));
                 addPrefab(prefab);
                 DebugStat(name);
             }
@@ -110,17 +106,10 @@ namespace Anubis {
             if (type == (int)ObjectType::Nature) {
                 std::wstring name = reader.read_wstring();
                 loader->nextStep(name);
-                std::shared_ptr<Collider> collider = loadCollider(file);
-                sf::Vector2i origin = reader.read_Vector2i();
-                std::wstring animationsPath = reader.read_wstring();
-                std::shared_ptr<GameObject> prefab = std::make_shared<NaturePrefab>(name, origin, collider, Anubis::models_manager->getModel(name));
+                std::shared_ptr<GameObject> prefab = std::make_shared<NaturePrefab>(name, Anubis::models_manager->getModel(name));
                 addPrefab(prefab);
                 DebugStat(name);
             }
-
-
-
-
         }
     }
 

@@ -7,7 +7,7 @@
 #include "ShadersManager.hpp"
 
 
-MonsterPrefab::MonsterPrefab(std::wstring name, sf::Vector2i origin, int stepSize, std::shared_ptr<Collider> collider, std::weak_ptr<Anubis::Model3D> model) : GameObject(name, origin, collider, model) {
+MonsterPrefab::MonsterPrefab(std::wstring name, int stepSize, std::weak_ptr<Anubis::Model3D> model) : GameObject(name, model) {
 	_type = ObjectType::Monster;
 	_stepSize = stepSize;
 
@@ -150,17 +150,6 @@ void Monster::update() {
 		_model->_position.x = _position.x;
 		_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
 		_model->_position.z = _position.y;
-	}
-
-	sf::IntRect colliderRect;
-	if (_prefab.lock()->getCollider()->_type == ColliderType::Rectangular) {
-		std::shared_ptr<RectangularCollider> c = std::dynamic_pointer_cast<RectangularCollider>(_prefab.lock()->getCollider());
-		colliderRect = c->_rect;
-		colliderRect.position += sf::Vector2i(_position);
-	}
-	else {
-		std::shared_ptr<CircularCollider> c = std::dynamic_pointer_cast<CircularCollider>(_prefab.lock()->getCollider());
-		colliderRect = sf::IntRect(sf::Vector2i(_position.x - c->_radiusX, _position.y - c->_radiusY), sf::Vector2i(2 * c->_radiusX, 2 * c->_radiusY));
 	}
 
 	if (_model) {

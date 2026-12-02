@@ -209,7 +209,7 @@ namespace Game {
 
 				if (currentPrefab->_type == ObjectType::Monster) {
 					auto monster = std::dynamic_pointer_cast<Monster>(objectOnMap);
-					position = sf::Vector2i(monster->_basePosition) - monster->_prefab.lock()->getOrigin();
+					position = sf::Vector2i(monster->_basePosition);
 				}
 
 
@@ -221,11 +221,7 @@ namespace Game {
 				else newObjectOnMap = std::make_shared<PlacedGameObject>(newPrefab);
 
 				// set the position
-				if (newObjectOnMap->_type == ObjectType::Monster) {
-					newObjectOnMap->setPosition(sf::Vector2f(position + newPrefab->getOrigin()));
-				}
-				else
-					newObjectOnMap->setPosition(sf::Vector2f(position));
+				newObjectOnMap->setPosition(sf::Vector2f(position));
 
 				objectOnMap = newObjectOnMap;
 			}
@@ -266,7 +262,7 @@ namespace Game {
 				if (prefab) {
 					nature->_model->_scale = getModelScale(prefab);
 					nature->_model->_position.x = nature->getPosition().x;
-					nature->_model->_position.y = 0;
+					nature->_model->_position.y = Game::module->_map->getHeight(nature->getPosition().x, nature->getPosition().y);
 					nature->_model->_position.z = nature->getPosition().y;
 				}
 
@@ -289,7 +285,7 @@ namespace Game {
 					monster->_model = std::make_shared<Anubis::Model3D>(*prefab->_model.lock());
 					monster->_model->_scale = getModelScale(prefab);
 					monster->_model->_position.x = monster->getPosition().x;
-					monster->_model->_position.y = 0;
+					monster->_model->_position.y = Game::module->_map->getHeight(monster->getPosition().x, monster->getPosition().y);
 					monster->_model->_position.z = monster->getPosition().y;
 				}
 				std::shared_ptr<Chunk> chunk = Game::module->_map->getChunkByGlobalPosition(sf::Vector2i(monster->_basePosition));

@@ -9,7 +9,7 @@ class MonsterPrefab : public GameObject {
 public:
 	int _stepSize;
 
-	MonsterPrefab(std::wstring name, sf::Vector2i origin, int stepSize, std::shared_ptr<Collider> collider, std::weak_ptr<Anubis::Model3D> model);
+	MonsterPrefab(std::wstring name, int stepSize, std::weak_ptr<Anubis::Model3D> model);
 	~MonsterPrefab();
 };
 
