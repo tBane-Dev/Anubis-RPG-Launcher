@@ -94,14 +94,14 @@ void Monster::update() {
 
 		int walkIndex = _model->getAnimation(L"Walk");
 		if (walkIndex >= 0) {
-			float stepLength = (float)std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock())->_stepSize / 4.0f;
-			float moveStep = 32.f / 2.0f / stepLength;
-			moveSpeed = moveStep / interval * 0.5f;
+			std::shared_ptr<MonsterPrefab> prefab = std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock());
+			float stepLength = (float)prefab->_stepSize;
+			float cycleTime = 2.0f * stepLength / moveSpeed;
 
 			if (_model->_player._index != walkIndex)
 				_model->playAnimation(walkIndex, true);
 
-			_model->_player._speed = _model->_animations[walkIndex]._duration / (4.0f * interval) * 0.5f;
+			_model->_player._speed = _model->_animations[walkIndex]._duration / cycleTime;
 		}
 
 		// move
