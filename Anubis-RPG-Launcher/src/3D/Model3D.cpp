@@ -227,6 +227,16 @@ namespace Anubis {
 		return true;
 	}
 
+	int Model3D::getAnimation(std::wstring name) {
+		for (int i = 0; i < (int)_animations.size(); i++) {
+			std::wstring animationName(_animations[i]._name.begin(), _animations[i]._name.end());
+			if (animationName == name)
+				return i;
+		}
+
+		return -1;
+	}
+
 	bool Model3D::playAnimation(int index, bool loop) {
 		if (index < 0 || (std::size_t)index >= _animations.size()) {
 			DebugError(L"Animation index is out of range");

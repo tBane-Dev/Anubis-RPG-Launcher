@@ -56,39 +56,52 @@ void Monster::setPosition(sf::Vector2f position) {
 
 void Monster::update() {
 
-	if (_state == MonsterState::Moving) {
+	if (!_model)
+		return;
 
-		float interval = 0.125f;
+	float dt = Anubis::deltaTime.asSeconds();
+	float interval = 0.125f;
+
+	if (_state == MonsterState::Idle) {
+
+		int idleIndex = _model->getAnimation(L"Idle");
+		if (idleIndex >= 0 && _model->_player._index != idleIndex) {
+			_model->playAnimation(idleIndex, true);
+			_model->_player._speed = 1.0f;
+		}
+
+		// new target after a short rest
+		_timer -= dt;
+
+		if (_timer <= 0.0f) {
+			float r = 16.0f * (float)Game::Tile::tileSize;
+			sf::Vector2f endPoint = _basePosition;
+			endPoint.x += ((float)rand() / (float)RAND_MAX * 2.0f - 1.0f) * r;
+			endPoint.y += ((float)rand() / (float)RAND_MAX * 2.0f - 1.0f) * r;
+
+			_path->setStartPoint(_position);
+			_path->setEndPoint(endPoint);
+			_path->generatePath();
+			_timer = 1.0f + (float)(rand() % 300) / 100.0f;
+
+			if (!_path->isEmpty())
+				_state = MonsterState::Moving;
+		}
+	}
+	else if (_state == MonsterState::Moving) {
+
 		float moveSpeed = 32.0f;
 
-		if (!_model->_animations.empty()) {
+		int walkIndex = _model->getAnimation(L"Walk");
+		if (walkIndex >= 0) {
 			float stepLength = (float)std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock())->_stepSize / 4.0f;
 			float moveStep = 32.f / 2.0f / stepLength;
 			moveSpeed = moveStep / interval * 0.5f;
-			float duration = _model->_animations[0]._duration;
 
-			_model->_player._index = 0;
-			_model->_player._loop = true;
-			_model->_player._speed = duration / (4.0f * interval) * 0.5f;
-		}
+			if (_model->_player._index != walkIndex)
+				_model->playAnimation(walkIndex, true);
 
-		float dt = Anubis::deltaTime.asSeconds();
-
-		// new target after a short rest
-		if (_path->isEmpty()) {
-			_timer -= dt;
-
-			if (_timer <= 0.0f) {
-				float r = 16.0f * (float)Game::Tile::tileSize;
-				sf::Vector2f endPoint = _basePosition;
-				endPoint.x += ((float)rand() / (float)RAND_MAX * 2.0f - 1.0f) * r;
-				endPoint.y += ((float)rand() / (float)RAND_MAX * 2.0f - 1.0f) * r;
-
-				_path->setStartPoint(_position);
-				_path->setEndPoint(endPoint);
-				_path->generatePath();
-				_timer = 1.0f + (float)(rand() % 300) / 100.0f;
-			}
+			_model->_player._speed = _model->_animations[walkIndex]._duration / (4.0f * interval) * 0.5f;
 		}
 
 		// move
@@ -136,23 +149,14 @@ void Monster::update() {
 			0.0f
 		};
 
-		// stop the animation when standing
-		if (_path->isEmpty()) {
-			if (_model->_isAnimating) {
-				_model->_player._time = 0.0f;
-				_model->updateAnimation(0.0f);
-				_model->_isAnimating = false;
-			}
-		}
-		else
-			_model->_isAnimating = true;
-
-		_model->_position.x = _position.x;
-		_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
-		_model->_position.z = _position.y;
+		// end of the path - rest
+		if (_path->isEmpty())
+			_state = MonsterState::Idle;
 	}
 
-	if (_model) {
-		_model->update();
-	}
+	_model->_position.x = _position.x;
+	_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
+	_model->_position.z = _position.y;
+
+	_model->update();
 }

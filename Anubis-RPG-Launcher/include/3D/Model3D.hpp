@@ -61,6 +61,8 @@ namespace Anubis {
 		void setScene(std::shared_ptr<Scene> scene);
 		void addMesh(std::shared_ptr<Anubis::Mesh3D> mesh);
 
+		int getAnimation(std::wstring name);
+
 		bool playAnimation(int index, bool loop = true);
 		bool updateAnimation(float deltaSeconds);
 		bool applyAnimationPose();
