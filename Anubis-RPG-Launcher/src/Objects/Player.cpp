@@ -63,31 +63,23 @@ void Player::update() {
 			_path->setEndPoint(endPoint);
 			_path->generatePath();
 			_pathCheckTimer = 0.0f;
-
-			if (!_model->_isAnimating) {
-				_model->_player._time = 0.0f;
-				_model->_player._index = 0;
-				_model->updateAnimation(0.0f);
-				_model->_isAnimating = true;
-			}
 		}
 	}
 
 	if (_state == PlayerState::Moving) {
 
-		float interval = 0.125f;
-		float moveSpeed = 32.0f;
+		float moveSpeed = 64.0f;
 
-		if (!_model->_animations.empty()) {
-			float speedFactor = 2.0f;
-			float stepLength = (float)std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock())->_stepSize / 4.0f;
-			float moveStep = 32.f / 2.0f / stepLength;
-			moveSpeed = moveStep / interval * 0.5f * speedFactor;
-			float duration = _model->_animations[0]._duration;
+		int walkIndex = _model->getAnimation(L"Walk");
+		if (walkIndex >= 0 && !_path->isEmpty()) {
+			std::shared_ptr<MonsterPrefab> prefab = std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock());
+			float stepLength = (float)prefab->_stepSize;
+			float cycleTime = 2.0f * stepLength / moveSpeed;
 
-			_model->_player._index = 0;
-			_model->_player._loop = true;
-			_model->_player._speed = duration / (4.0f * interval) * 0.5f * speedFactor;
+			if (_model->_player._index != walkIndex)
+				_model->playAnimation(walkIndex, true);
+
+			_model->_player._speed = _model->_animations[walkIndex]._duration / cycleTime;
 		}
 
 		float dt = Anubis::deltaTime.asSeconds();
@@ -150,15 +142,12 @@ void Player::update() {
 		};
 
 		if (_path->isEmpty()) {
-			if (_model->_isAnimating) {
-				_model->_player._time = 0.0f;
-				_model->updateAnimation(0.0f);
-				_model->_player._index = -1;
-				_model->_isAnimating = false;
+			int idleIndex = _model->getAnimation(L"Idle");
+			if (idleIndex >= 0 && _model->_player._index != idleIndex) {
+				_model->playAnimation(idleIndex, true);
+				_model->_player._speed = 1.0f;
 			}
 		}
-		else
-			_model->_isAnimating = true;
 
 		_model->_position.x = _position.x;
 		_model->_position.y = Game::module->_map->getHeight(_position.x, _position.y);
