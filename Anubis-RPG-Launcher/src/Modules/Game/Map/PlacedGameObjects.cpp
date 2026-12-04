@@ -1,7 +1,7 @@
 #include "Modules/Game/Map/PlacedGameObjects.hpp"
 #include "DebugLog.hpp"
-#include "Objects/Nature.hpp"
-#include "Objects/Monster.hpp"
+#include "Modules/Game/Map/Objects/Nature.hpp"
+#include "Modules/Game/Map/Objects/Monster.hpp"
 #include "Modules/Game/Module.hpp"
 #include <typeinfo>
 #include "PrefabsManager.hpp"

@@ -4,7 +4,6 @@
 #include "RenderWindow.hpp"
 #include "ShadersManager.hpp"
 #include "Time.hpp"
-#include "Objects/Monster.hpp"
 #include "DebugLog.hpp"
 #include "3D/OpenGLBuffers.hpp"
 #include <cstdint>

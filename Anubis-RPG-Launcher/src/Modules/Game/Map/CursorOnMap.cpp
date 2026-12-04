@@ -6,8 +6,6 @@
 #include "Modules/Game/Module.hpp"
 #include "Prefabs/GameObject.hpp"
 #include "Objects/Terrain.hpp"
-#include "Objects/Monster.hpp"
-#include "Objects/Nature.hpp"
 #include "PrefabsManager.hpp"
 #include "Modules/Game/Map/PlacedGameObjects.hpp"
 #include <typeinfo>
