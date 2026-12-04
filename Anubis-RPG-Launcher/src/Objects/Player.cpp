@@ -5,10 +5,10 @@
 #include "Modules/Game/Module.hpp"
 #include "DebugLog.hpp"
 #include "ShadersManager.hpp"
-#include "Objects/Monster.hpp" // TO-DO - to remove
+#include "Prefabs/Monster.hpp" // TO-DO - to remove
 
 
-Player::Player(std::weak_ptr<GameObject> prefab) : PlacedGameObject(prefab) {
+Player::Player(std::weak_ptr<Prefabs::GameObject> prefab) : PlacedGameObject(prefab) {
 
 
 	_type = ObjectType::Player;
@@ -72,7 +72,7 @@ void Player::update() {
 
 		int walkIndex = _model->getAnimation(L"Walk");
 		if (walkIndex >= 0 && !_path->isEmpty()) {
-			std::shared_ptr<MonsterPrefab> prefab = std::dynamic_pointer_cast<MonsterPrefab>(_prefab.lock());
+			std::shared_ptr<Prefabs::Monster> prefab = std::dynamic_pointer_cast<Prefabs::Monster>(_prefab.lock());
 			float stepLength = (float)prefab->_stepSize;
 			float cycleTime = 2.0f * stepLength / moveSpeed;
 

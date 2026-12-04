@@ -1,23 +1,23 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-#include "Objects/GameObject.hpp"
+#include "Prefabs/GameObject.hpp"
 #include <fstream>
 #include "3D/Model3D.hpp"
 
 namespace Anubis {
     class PrefabsManager {
     public:
-        std::vector<std::shared_ptr<GameObject>> _prefabs;
+        std::vector<std::shared_ptr<Prefabs::GameObject>> _prefabs;
 
         PrefabsManager();
         ~PrefabsManager();
 
-        void addPrefab(std::shared_ptr<GameObject> prefab);
-        void removePrefab(std::weak_ptr<GameObject> prefab);
-        std::shared_ptr<GameObject> getPrefab(std::wstring name);
-        std::vector<std::shared_ptr<GameObject>>& getAllPrefabs();
-        std::vector<std::shared_ptr<GameObject>> getPrefabs(ObjectType type);
-        void replacePrefab(std::shared_ptr<GameObject> oldPrefab, std::shared_ptr<GameObject> newPrefab);
+        void addPrefab(std::shared_ptr<Prefabs::GameObject> prefab);
+        void removePrefab(std::weak_ptr<Prefabs::GameObject> prefab);
+        std::shared_ptr<Prefabs::GameObject> getPrefab(std::wstring name);
+        std::vector<std::shared_ptr<Prefabs::GameObject>>& getAllPrefabs();
+        std::vector<std::shared_ptr<Prefabs::GameObject>> getPrefabs(ObjectType type);
+        void replacePrefab(std::shared_ptr<Prefabs::GameObject> oldPrefab, std::shared_ptr<Prefabs::GameObject> newPrefab);
 
         void loadFromProject(std::ifstream& file, std::shared_ptr<Loader>& loader);
     };

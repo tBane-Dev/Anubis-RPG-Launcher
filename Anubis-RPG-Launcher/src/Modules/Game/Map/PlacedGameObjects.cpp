@@ -36,7 +36,7 @@ namespace Game {
 
 	}
 
-	float PlacedGameObjects::getModelScale(const std::shared_ptr<GameObject>& prefab) {
+	float PlacedGameObjects::getModelScale(const std::shared_ptr<Prefabs::GameObject>& prefab) {
 
 		// TO-DO - scale from prefab data
 		float tileSize = 16;
@@ -77,7 +77,7 @@ namespace Game {
 		return scale * tileSize;
 	}
 
-	float PlacedGameObjects::getModelWind(const std::shared_ptr<GameObject>& prefab) {
+	float PlacedGameObjects::getModelWind(const std::shared_ptr<Prefabs::GameObject>& prefab) {
 
 		float windStrength = 0.0f;
 
@@ -116,12 +116,12 @@ namespace Game {
 		return windStrength * 0.5f;
 	}
 
-	std::shared_ptr<Anubis::Model3D> PlacedGameObjects::createModel(const std::shared_ptr<GameObject>& prefab) {
+	std::shared_ptr<Anubis::Model3D> PlacedGameObjects::createModel(const std::shared_ptr<Prefabs::GameObject>& prefab) {
 
 		if (!prefab || !Anubis::prefabs_manager)
 			return nullptr;
 
-		std::weak_ptr<GameObject> p = Anubis::prefabs_manager->getPrefab(prefab->_name);
+		std::weak_ptr<Prefabs::GameObject> p = Anubis::prefabs_manager->getPrefab(prefab->_name);
 
 		if (p.expired() || p.lock()->_model.expired())
 			return nullptr;
@@ -137,7 +137,7 @@ namespace Game {
 		if (!object || !object->_model || object->_prefab.expired())
 			return;
 
-		std::shared_ptr<GameObject> prefab = object->_prefab.lock();
+		std::shared_ptr<Prefabs::GameObject> prefab = object->_prefab.lock();
 
 		object->_model->_scale = getModelScale(prefab);
 		object->_model->_windStrength = getModelWind(prefab);
@@ -169,7 +169,7 @@ namespace Game {
 			});
 	}
 
-	void PlacedGameObjects::removeGameObjectsByPrefab(std::weak_ptr<GameObject> prefab)
+	void PlacedGameObjects::removeGameObjectsByPrefab(std::weak_ptr<Prefabs::GameObject> prefab)
 	{
 		auto prefabPtr = prefab.lock();
 
@@ -192,14 +192,14 @@ namespace Game {
 	}
 
 
-	void PlacedGameObjects::replacePrefab(std::shared_ptr<GameObject> oldPrefab, std::shared_ptr<GameObject> newPrefab) {
+	void PlacedGameObjects::replacePrefab(std::shared_ptr<Prefabs::GameObject> oldPrefab, std::shared_ptr<Prefabs::GameObject> newPrefab) {
 		if (!oldPrefab || !newPrefab)
 			return;
 
 		for (auto& chunk : Game::module->_map->_chunks) {
 			for (auto& objectOnMap : chunk->_gameObjectsOnMap) {
 
-				std::shared_ptr<GameObject> currentPrefab = objectOnMap->_prefab.lock();
+				std::shared_ptr<Prefabs::GameObject> currentPrefab = objectOnMap->_prefab.lock();
 
 				if (currentPrefab != oldPrefab)
 					continue;
@@ -245,7 +245,7 @@ namespace Game {
 			ObjectType type = (ObjectType)reader.read_int8();
 
 			if (type == ObjectType::None) {
-				std::shared_ptr<PlacedGameObject> object = std::make_shared<PlacedGameObject>(std::weak_ptr<GameObject>());
+				std::shared_ptr<PlacedGameObject> object = std::make_shared<PlacedGameObject>(std::weak_ptr<Prefabs::GameObject>());
 				loader->nextStep(L"empty object");
 				object->setPosition(sf::Vector2f(reader.read_Vector2i()));
 				std::shared_ptr<Chunk> chunk = Game::module->_map->getChunkByGlobalPosition(sf::Vector2i(object->getPosition()));
@@ -255,7 +255,7 @@ namespace Game {
 			if (type == ObjectType::Nature) {
 				std::wstring prefabName = reader.read_wstring();
 				loader->nextStep(prefabName);
-				std::shared_ptr<GameObject> prefab = Anubis::prefabs_manager->getPrefab(prefabName);
+				std::shared_ptr<Prefabs::GameObject> prefab = Anubis::prefabs_manager->getPrefab(prefabName);
 				std::shared_ptr<Nature> nature = std::make_shared<Nature>(prefab);
 				nature->setPosition(sf::Vector2f(reader.read_Vector2i()));
 				
@@ -273,7 +273,7 @@ namespace Game {
 			if (type == ObjectType::Monster) {
 				std::wstring prefabName = reader.read_wstring();
 				loader->nextStep(prefabName);
-				std::shared_ptr<GameObject> prefab = Anubis::prefabs_manager->getPrefab(prefabName);
+				std::shared_ptr<Prefabs::GameObject> prefab = Anubis::prefabs_manager->getPrefab(prefabName);
 				std::shared_ptr<Monster> monster = std::make_shared<Monster>(prefab);
 				monster->setPosition(sf::Vector2f(reader.read_Vector2i()));
 				monster->_basePosition = sf::Vector2f(reader.read_Vector2i());

@@ -22,10 +22,10 @@ namespace Game {
 		~CursorOnMap();
 
 		void addToSelected(std::shared_ptr<PlacedGameObject> object, sf::Vector2i offset);
-		void removeFromSelected(std::shared_ptr<GameObject> object);
+		void removeFromSelected(std::shared_ptr<Prefabs::GameObject> object);
 
 		sf::Vector2i getCursorTile();
-		sf::Vector2i getPlacementPosition(std::shared_ptr<GameObject> prefab);
+		sf::Vector2i getPlacementPosition(std::shared_ptr<Prefabs::GameObject> prefab);
 
 		std::shared_ptr<PlacedGameObject> getObjectUnderCursor();
 		void syncSceneSelection();

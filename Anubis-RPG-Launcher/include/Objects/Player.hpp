@@ -15,7 +15,7 @@ public:
 
 	std::shared_ptr<Game::Path> _path;
 
-	Player(std::weak_ptr<GameObject> prefab);
+	Player(std::weak_ptr<Prefabs::GameObject> prefab);
 	~Player();
 
 	virtual void setPosition(sf::Vector2f position);

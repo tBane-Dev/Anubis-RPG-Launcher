@@ -4,7 +4,7 @@
 #include "Modules/Game/Map/Map.hpp"
 #include "ModulesManager.hpp"
 #include "Modules/Game/Module.hpp"
-#include "Objects/GameObject.hpp"
+#include "Prefabs/GameObject.hpp"
 #include "Objects/Terrain.hpp"
 #include "Objects/Monster.hpp"
 #include "Objects/Nature.hpp"
@@ -50,7 +50,7 @@ namespace Game {
 		}
 	}
 
-	void CursorOnMap::removeFromSelected(std::shared_ptr<GameObject> object) {
+	void CursorOnMap::removeFromSelected(std::shared_ptr<Prefabs::GameObject> object) {
 		std::erase_if(_selectedObjects, [&](std::shared_ptr<SelectedPlacedGameObject>& obj) {
 			bool condition = obj->_object->_prefab.lock() == object;
 			if (condition)

@@ -5,14 +5,6 @@
 enum class MonsterState { Idle, Moving, Attacking };
 enum class Direction { Down, Left, Right, Up };
 
-class MonsterPrefab : public GameObject {
-public:
-	int _stepSize;
-
-	MonsterPrefab(std::wstring name, int stepSize, std::weak_ptr<Anubis::Model3D> model);
-	~MonsterPrefab();
-};
-
 class Monster : public PlacedGameObject {
 public:
 
@@ -23,7 +15,7 @@ public:
 
 	std::shared_ptr<Game::Path> _path;
 
-	Monster(std::weak_ptr<GameObject> prefab);
+	Monster(std::weak_ptr<Prefabs::GameObject> prefab);
 	~Monster();
 
 	virtual sf::Vector2f getPosition();

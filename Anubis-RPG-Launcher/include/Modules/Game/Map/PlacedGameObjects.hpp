@@ -21,12 +21,12 @@ namespace Game {
         void updateModelTransform(const std::shared_ptr<PlacedGameObject>& object);
 
         // Shared by placed objects and the placement preview of CursorOnMap.
-        static float getModelScale(const std::shared_ptr<GameObject>& prefab);
-        static float getModelWind(const std::shared_ptr<GameObject>& prefab);
-        static std::shared_ptr<Anubis::Model3D> createModel(const std::shared_ptr<GameObject>& prefab);
+        static float getModelScale(const std::shared_ptr<Prefabs::GameObject>& prefab);
+        static float getModelWind(const std::shared_ptr<Prefabs::GameObject>& prefab);
+        static std::shared_ptr<Anubis::Model3D> createModel(const std::shared_ptr<Prefabs::GameObject>& prefab);
 
-        void removeGameObjectsByPrefab(std::weak_ptr<GameObject> prefab);
-        void replacePrefab(std::shared_ptr<GameObject> oldPrefab, std::shared_ptr<GameObject> newPrefab);
+        void removeGameObjectsByPrefab(std::weak_ptr<Prefabs::GameObject> prefab);
+        void replacePrefab(std::shared_ptr<Prefabs::GameObject> oldPrefab, std::shared_ptr<Prefabs::GameObject> newPrefab);
 
         void loadFromProject(std::ifstream& file, std::shared_ptr<Anubis::Loader>& loader);
 
