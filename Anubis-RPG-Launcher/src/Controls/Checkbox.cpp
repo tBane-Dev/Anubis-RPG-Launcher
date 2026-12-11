@@ -5,7 +5,7 @@
 #include "Cursor.hpp"
 #include "DebugLog.hpp"
 
-Checkbox::Checkbox(std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture) : Element() {
+Checkbox::Checkbox(std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture) : Element() {
 
 	_rect = sf::IntRect(sf::Vector2i(0, 0), sf::Vector2i(32, 32));
 
@@ -43,7 +43,7 @@ void Checkbox::setValue(int value) {
 	_value = value;
 }
 
-void Checkbox::addValue(std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture) {
+void Checkbox::addValue(std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture) {
 
 	_textures.push_back(texture);
 	_hoverTextures.push_back(hoverTexture);
@@ -118,7 +118,7 @@ void Checkbox::update() {
 void Checkbox::draw() {	
 	if (_value > -1) {
 		
-		std::shared_ptr<Texture> tex = (_state == CheckboxState::Hover) ? _hoverTextures[_value] : _textures[_value];
+		std::shared_ptr<Anubis::Texture> tex = (_state == CheckboxState::Hover) ? _hoverTextures[_value] : _textures[_value];
 
 		sf::Sprite sprite(*tex->_texture);
 		sprite.setPosition(sf::Vector2f(_rect.position));

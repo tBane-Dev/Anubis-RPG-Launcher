@@ -3,8 +3,8 @@
 #include "RenderWindow.hpp"
 
 ButtonWithTextSpriteAndIcon::ButtonWithTextSpriteAndIcon(std::wstring text, 
-	std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture, std::shared_ptr<Texture> pressTexture, std::shared_ptr<Texture> inactiveTexture,
-	std::shared_ptr<Texture> icon_texture, std::shared_ptr<Texture> icon_hoverTexture, std::shared_ptr<Texture> icon_pressTexture, 
+	std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture, std::shared_ptr<Anubis::Texture> pressTexture, std::shared_ptr<Anubis::Texture> inactiveTexture,
+	std::shared_ptr<Anubis::Texture> icon_texture, std::shared_ptr<Anubis::Texture> icon_hoverTexture, std::shared_ptr<Anubis::Texture> icon_pressTexture,
 	sf::Vector2i position)
 : ButtonWithSprite(texture, hoverTexture, pressTexture, inactiveTexture, position) {
 	
@@ -58,7 +58,7 @@ void ButtonWithTextSpriteAndIcon::draw() {
 		Anubis::render_window->draw(*_text);
 	}
 
-	std::shared_ptr<Texture> icon_texture;
+	std::shared_ptr<Anubis::Texture> icon_texture;
 	switch (_state)
 	{
 	case ButtonState::Idle:

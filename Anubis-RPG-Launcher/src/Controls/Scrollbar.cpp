@@ -204,17 +204,17 @@ void Scrollbar::draw() {
 	float scale = float(_barSize) / float(_textureSize);
 
 	// textures 
-	sf::Sprite upArrow(*textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\up.png")->_texture);
+	sf::Sprite upArrow(*Anubis::textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\up.png")->_texture);
 	upArrow.setPosition(sf::Vector2f(_rect.position.x, _rect.position.y));
 	upArrow.setScale(sf::Vector2f(scale, scale));
 	Anubis::render_window->draw(upArrow);
 
-	sf::Sprite downArrow(*textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\down.png")->_texture);
+	sf::Sprite downArrow(*Anubis::textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\down.png")->_texture);
 	downArrow.setPosition(sf::Vector2f(_rect.position.x, _rect.position.y + _rect.size.y - _barSize));
 	downArrow.setScale(sf::Vector2f(scale, scale));
 	Anubis::render_window->draw(downArrow);
 
-	sf::Sprite center(*textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\center.png")->_texture);
+	sf::Sprite center(*Anubis::textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\center.png")->_texture);
 	center.setPosition(sf::Vector2f(_rect.position.x, _rect.position.y + _barSize));
 	center.setScale(sf::Vector2f(
 		float(_rect.size.x) / float(_textureSize),
@@ -222,13 +222,13 @@ void Scrollbar::draw() {
 	));
 	Anubis::render_window->draw(center);
 
-	sf::Sprite sliderTop(*textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\slider_top.png")->_texture);
+	sf::Sprite sliderTop(*Anubis::textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\slider_top.png")->_texture);
 	sliderTop.setPosition(sf::Vector2f(_slider.position.x, _slider.position.y));
 	sliderTop.setScale(sf::Vector2f(scale, scale));
 	Anubis::render_window->draw(sliderTop);
 
 	if(_slider.size.y > 2*_barSize) {
-		sf::Sprite sliderCenter(*textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar" + std::to_wstring(_textureSize) + L"\\slider_center.png")->_texture);
+		sf::Sprite sliderCenter(*Anubis::textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar" + std::to_wstring(_textureSize) + L"\\slider_center.png")->_texture);
 		sliderCenter.setPosition(sf::Vector2f(_slider.position.x, _slider.position.y + _barSize));
 		sliderCenter.setScale(sf::Vector2f(
 			float(_slider.size.x) / float(_textureSize),
@@ -237,7 +237,7 @@ void Scrollbar::draw() {
 		Anubis::render_window->draw(sliderCenter);
 	}
 
-	sf::Sprite sliderBottom(*textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\slider_bottom.png")->_texture);
+	sf::Sprite sliderBottom(*Anubis::textures_manager->getTexture(L"assets\\tex\\controls\\scrollbar"+std::to_wstring(_textureSize)+L"\\slider_bottom.png")->_texture);
 	sliderBottom.setPosition(sf::Vector2f(_slider.position.x, _slider.position.y + _slider.size.y - _barSize));
 	sliderBottom.setScale(sf::Vector2f(scale, scale));
 	Anubis::render_window->draw(sliderBottom);

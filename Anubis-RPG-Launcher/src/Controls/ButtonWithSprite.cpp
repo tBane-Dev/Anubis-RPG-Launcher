@@ -4,7 +4,7 @@
 #include "Cursor.hpp"
 #include "RenderWindow.hpp"
 
-ButtonWithSprite::ButtonWithSprite(std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture, std::shared_ptr<Texture> pressTexture, std::shared_ptr<Texture> inactiveTexture, sf::Vector2i position)
+ButtonWithSprite::ButtonWithSprite(std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture, std::shared_ptr<Anubis::Texture> pressTexture, std::shared_ptr<Anubis::Texture> inactiveTexture, sf::Vector2i position)
 : Button() {
 
 	_texture = texture;
@@ -25,7 +25,7 @@ void ButtonWithSprite::draw() {
 
 	Button::draw();
 
-	std::shared_ptr<Texture> texture;
+	std::shared_ptr<Anubis::Texture> texture;
 
 	if (_isActive) {
 		switch (_state)

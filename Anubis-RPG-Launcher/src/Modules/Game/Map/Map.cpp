@@ -17,7 +17,7 @@
 
 namespace Game {
 	Map::Map() {
-		_texture = textures_manager->getTexture(L"assets\\tex\\tileset.png");
+		_texture = Anubis::textures_manager->getTexture(L"assets\\tex\\tileset.png");
 
 		// sound
 		addSounds();
@@ -297,7 +297,7 @@ namespace Game {
 		if (_waters.empty() || !shader || shader->getNativeHandle() == 0)
 			return;
 
-		std::shared_ptr<Texture> noise = textures_manager->getTexture(L"assets\\tex\\noise.png");
+		std::shared_ptr<Anubis::Texture> noise = Anubis::textures_manager->getTexture(L"assets\\tex\\noise.png");
 
 		if (!noise || !noise->_texture)
 			return;

@@ -5,7 +5,7 @@
 #include "RenderWindow.hpp"
 
 
-OptionWithCheckbox::OptionWithCheckbox(std::wstring text, std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture, std::wstring shortcut, sf::Vector2i position) : Option(text, shortcut, position) {
+OptionWithCheckbox::OptionWithCheckbox(std::wstring text, std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture, std::wstring shortcut, sf::Vector2i position) : Option(text, shortcut, position) {
 	_checkbox = std::make_shared<Checkbox>(texture, hoverTexture);
 	_checkbox->setValue(0);
 	_checkbox->_onclick_func = [this]() {
@@ -18,7 +18,7 @@ OptionWithCheckbox::~OptionWithCheckbox() {
 
 }
 
-void OptionWithCheckbox::addValue(std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture) {
+void OptionWithCheckbox::addValue(std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture) {
 	_checkbox->addValue(texture, hoverTexture);
 }
 void OptionWithCheckbox::setPosition(sf::Vector2i position, int shortcut_offset) {

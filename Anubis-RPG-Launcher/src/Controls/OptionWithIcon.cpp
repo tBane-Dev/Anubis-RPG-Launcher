@@ -5,7 +5,7 @@
 #include "RenderWindow.hpp"
 
 
-OptionWithIcon::OptionWithIcon(std::wstring text, std::shared_ptr<Texture> texture, std::shared_ptr<Texture> hoverTexture, std::wstring shortcut, sf::Vector2i position) : Option(text, shortcut, position) {
+OptionWithIcon::OptionWithIcon(std::wstring text, std::shared_ptr<Anubis::Texture> texture, std::shared_ptr<Anubis::Texture> hoverTexture, std::wstring shortcut, sf::Vector2i position) : Option(text, shortcut, position) {
 	_icon = texture;
 	_icon_hover = hoverTexture;
 }
@@ -20,7 +20,7 @@ void OptionWithIcon::setText(std::wstring text) {
 
 void OptionWithIcon::draw() {
 	Option::draw();
-	std::shared_ptr<Texture> texture;
+	std::shared_ptr<Anubis::Texture> texture;
 
 	switch (_state) {
 		case ButtonState::Idle:
