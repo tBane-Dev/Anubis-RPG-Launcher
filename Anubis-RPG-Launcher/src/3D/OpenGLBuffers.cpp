@@ -68,10 +68,11 @@ namespace Anubis::GL {
 		getUniformLocation = (GetUniformLocationFunction)sf::Context::getFunction("glGetUniformLocation");
 		uniformMatrix4fv = (UniformMatrix4fvFunction)sf::Context::getFunction("glUniformMatrix4fv");
 		uniform1i = (Uniform1iFunction)sf::Context::getFunction("glUniform1i");
+		uniform1f = (Uniform1fFunction)sf::Context::getFunction("glUniform1f");
 		uniform3f = (Uniform3fFunction)sf::Context::getFunction("glUniform3f");
 		uniform4f = (Uniform4fFunction)sf::Context::getFunction("glUniform4f");
 
-		if (!getUniformLocation || !uniformMatrix4fv || !uniform1i || !uniform3f || !uniform4f) {
+		if (!getUniformLocation || !uniformMatrix4fv || !uniform1i || !uniform1f || !uniform3f || !uniform4f) {
 			DebugError(L"OpenGL uniform functions are unavailable");
 			return false;
 		}

@@ -33,6 +33,7 @@ namespace Anubis {
 		bool _castsShadow;
 
 		float _windStrength;
+		float _noiseStrength;
 
 		bool _isSelectable;
 		bool _isAnimating;

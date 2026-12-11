@@ -85,12 +85,14 @@ namespace Anubis::GL {
 	using GetUniformLocationFunction = GLint(APIENTRY*)(GLuint, const char*);
 	using UniformMatrix4fvFunction = void (APIENTRY*)(GLint, GLsizei, GLboolean, const GLfloat*);
 	using Uniform1iFunction = void (APIENTRY*)(GLint, GLint);
+	using Uniform1fFunction = void (APIENTRY*)(GLint, GLfloat);
 	using Uniform3fFunction = void (APIENTRY*)(GLint, GLfloat, GLfloat, GLfloat);
 	using Uniform4fFunction = void (APIENTRY*)(GLint, GLfloat, GLfloat, GLfloat, GLfloat);
 
 	inline GetUniformLocationFunction getUniformLocation = nullptr;
 	inline UniformMatrix4fvFunction uniformMatrix4fv = nullptr;
 	inline Uniform1iFunction uniform1i = nullptr;
+	inline Uniform1fFunction uniform1f = nullptr;
 	inline Uniform3fFunction uniform3f = nullptr;
 	inline Uniform4fFunction uniform4f = nullptr;
 

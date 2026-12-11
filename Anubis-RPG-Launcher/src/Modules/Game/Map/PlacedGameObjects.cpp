@@ -261,6 +261,7 @@ namespace Game {
 				
 				if (prefab) {
 					nature->_model->_scale = getModelScale(prefab);
+					nature->_model->_noiseStrength = 0.6f;
 					nature->_model->_position.x = nature->getPosition().x;
 					nature->_model->_position.y = Game::module->_map->getHeight(nature->getPosition().x, nature->getPosition().y);
 					nature->_model->_position.z = nature->getPosition().y;
@@ -284,6 +285,7 @@ namespace Game {
 				if (prefab) {
 					monster->_model = std::make_shared<Anubis::Model3D>(*prefab->_model.lock());
 					monster->_model->_scale = getModelScale(prefab);
+					monster->_model->_noiseStrength = 0.0f;
 					monster->_model->_position.x = monster->getPosition().x;
 					monster->_model->_position.y = Game::module->_map->getHeight(monster->getPosition().x, monster->getPosition().y);
 					monster->_model->_position.z = monster->getPosition().y;

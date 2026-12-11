@@ -14,6 +14,7 @@ uniform samplerBuffer uJointMatrices;
 uniform vec4 uWind;   // x = strength, y = time
 
 out vec2 vTexCoord;
+out vec3 vWorldPos;
 
 mat4 getJointMatrix(uint jointIndex) {
     int offset = int(jointIndex) * 4;
@@ -73,6 +74,8 @@ void main() {
     vec4 position = skinMatrix * vec4(aPosition, 1.0);
     position.xyz = applyWind(position.xyz);
 
-    gl_Position = uProjection * uView * uModel * position;
+    vec4 world = uModel * position;
+    gl_Position = uProjection * uView * world;
+    vWorldPos = world.xyz;
     vTexCoord = aTexCoord;
 }
