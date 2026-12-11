@@ -24,6 +24,8 @@ uniform sampler2D uShadowMap;
 uniform float uShadowStrength;	// 0 = no shadows, 1 = black shadows
 uniform int uShadowSamples;		// 1 = one sample, 3 = 3x3
 
+uniform sampler2D uNoise;
+
 uniform sampler2D uVisibilityMask;
 uniform vec2 uPlayerPosition;
 uniform float uVisibilityRadius;
@@ -65,6 +67,18 @@ float shadowAmount() {
 
 vec2 random2(vec2 p) {
     return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+}
+
+// deeper (darker, more saturated) and lighter places of the terrain, the hue stays the same
+vec3 terrainWithNoise(vec3 color, vec2 p, float strength) {
+    float n1 = texture(uNoise, p / 1024.0).r;
+    float n2 = texture(uNoise, p / 256.0 + vec2(0.37, 0.11)).r;
+    float m = smoothstep(0.3, 0.7, n1 * 0.7 + n2 * 0.3);
+
+    float gray = dot(color, vec3(0.299, 0.587, 0.114));
+    color = mix(vec3(gray), color, mix(1.0, mix(0.94, 1.17, m), strength));
+
+    return color * mix(1.0, mix(1.06, 0.82, m), strength);
 }
 
 // SPLATTING /////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -141,6 +155,10 @@ void main()
 
         heights[i] = weights[i] + terrainHeight(i, colors[i], pixel);
         highest = max(highest, heights[i]);
+
+	if (i == GRASS) colors[i] = terrainWithNoise(colors[i], pixel, 1.0);
+	if (i == SWAMP) colors[i] = terrainWithNoise(colors[i], pixel, 1.0);
+        if (i == BEACH) colors[i] = terrainWithNoise(colors[i], pixel, 0.6);
     }
 
     // 2. height blending - only terrains close to the highest one are visible

@@ -18,7 +18,9 @@
 namespace Game {
 	Map::Map() {
 		_texture = Anubis::textures_manager->getTexture(L"assets\\tex\\tileset.png");
-
+		_noise = Anubis::textures_manager->getTexture(L"assets\\tex\\noise.png");
+		_noise->_texture->setRepeated(true);
+		_noise->_texture->setSmooth(true);
 		// sound
 		addSounds();
 	}
@@ -728,7 +730,7 @@ namespace Game {
 		shader->setUniform("uTileSize", float(Tile::tileSize));
 		shader->setUniform("uSunDirection", map_editor->_scene->_sunDirection);
 		shader->setUniform("uLightViewProjection", sf::Glsl::Mat4(map_editor->_scene->_lightViewProjection.data()));
-		shader->setUniform("uShadowMap", 1);
+		shader->setUniform("uShadowMap", 5);
 		shader->setUniform("uShadowStrength", 0.45f);
 		shader->setUniform("uShadowSamples", map_editor->_scene->_shadowSamples);
 		shader->setUniform("uVisibilityMask", 4);
@@ -736,6 +738,7 @@ namespace Game {
 			shader->setUniform("uPlayerPosition", Game::module->_player->_position);
 			shader->setUniform("uVisibilityRadius", Game::module->_player->_visibilityRadius);
 		}
+		shader->setUniform("uNoise", *_noise->_texture);
 
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);
@@ -745,7 +748,7 @@ namespace Game {
 		glDisable(GL_ALPHA_TEST);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-		Anubis::GL::activeTexture(0x84C1); // GL_TEXTURE1
+		Anubis::GL::activeTexture(0x84C5); // GL_TEXTURE5
 		glBindTexture(GL_TEXTURE_2D, map_editor->_scene->_shadowDepth);
 
 		Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
@@ -761,13 +764,13 @@ namespace Game {
 
 		glBindTexture(GL_TEXTURE_2D, 0);
 
-		Anubis::GL::activeTexture(0x84C1); // GL_TEXTURE1
-		glBindTexture(GL_TEXTURE_2D, 0);
 		Anubis::GL::activeTexture(0x84C2); // GL_TEXTURE2
 		glBindTexture(GL_TEXTURE_2D, 0);
 		Anubis::GL::activeTexture(0x84C3); // GL_TEXTURE3
 		glBindTexture(GL_TEXTURE_2D, 0);
 		Anubis::GL::activeTexture(0x84C4); // GL_TEXTURE4
+		glBindTexture(GL_TEXTURE_2D, 0);
+		Anubis::GL::activeTexture(0x84C5); // GL_TEXTURE5
 		glBindTexture(GL_TEXTURE_2D, 0);
 		Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
 
