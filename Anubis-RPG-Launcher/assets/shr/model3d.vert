@@ -15,6 +15,7 @@ uniform vec4 uWind;   // x = strength, y = time
 
 out vec2 vTexCoord;
 out vec3 vWorldPos;
+out vec3 vNormal;
 
 mat4 getJointMatrix(uint jointIndex) {
     int offset = int(jointIndex) * 4;
@@ -78,4 +79,5 @@ void main() {
     gl_Position = uProjection * uView * world;
     vWorldPos = world.xyz;
     vTexCoord = aTexCoord;
+    vNormal = mat3(uModel) * (mat3(skinMatrix) * aNormal);
 }

@@ -72,6 +72,7 @@ namespace Anubis {
 		GLint _locPickColor = -1;
 		GLint _locWind = -1;
 		GLint _locNoiseStrength = -1;
+		GLint _locSunDirection = -1;
 
 		// State of the current pass (beginModelPass .. endModelPass).
 		GLfloat _passView[16] = {};

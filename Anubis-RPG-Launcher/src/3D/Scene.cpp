@@ -153,6 +153,7 @@ namespace Anubis {
 			_locPickColor = GL::getUniformLocation(program, "uPickColor");
 			_locWind = GL::getUniformLocation(program, "uWind");
 			_locNoiseStrength = GL::getUniformLocation(program, "uNoiseStrength");
+			_locSunDirection = GL::getUniformLocation(program, "uSunDirection");
 
 			_fastPathReady = _locModel >= 0 && _locView >= 0 && _locProjection >= 0;
 		}
@@ -339,6 +340,7 @@ namespace Anubis {
 
 		GL::uniformMatrix4fv(_locView, 1, GL_FALSE, _passView);
 		GL::uniformMatrix4fv(_locProjection, 1, GL_FALSE, _passProjection);
+		GL::uniform3f(_locSunDirection, _sunDirection.x, _sunDirection.y, _sunDirection.z);
 		GL::uniform1i(_locPicking, picking ? 1 : 0);
 		GL::uniform1i(_locTextured, 0);
 		GL::uniform1i(_locSkinned, 0);

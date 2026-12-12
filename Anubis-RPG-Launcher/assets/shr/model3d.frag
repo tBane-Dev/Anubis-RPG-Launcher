@@ -2,6 +2,7 @@
 
 in vec2 vTexCoord;
 in vec3 vWorldPos;
+in vec3 vNormal;
 
 uniform sampler2D uTexture;
 uniform bool uTextured;
@@ -12,6 +13,8 @@ uniform vec3 uPickColor;
 
 uniform sampler2D uNoise;
 uniform float uNoiseStrength;	// 0 = off
+
+uniform vec3 uSunDirection;
 
 out vec4 fragColor;
 
@@ -43,5 +46,11 @@ void main() {
 
     fragColor = baseColor * uTint;
 
-     if (uNoiseStrength > 0.0)
-        fragColor.rgb = modelWithNoise(fragColor.rgb, vWorldPos, uNoiseStrength);}
+    if (uNoiseStrength > 0.0)
+        fragColor.rgb = modelWithNoise(fragColor.rgb, vWorldPos, uNoiseStrength);
+
+    vec3 toSun = -normalize(uSunDirection);
+    float flatLight = max(toSun.y, 0.05);
+    float light = max(dot(normalize(vNormal), toSun), 0.0) / flatLight;
+    fragColor.rgb *= mix(0.8, 1.05, clamp(light, 0.0, 1.0));
+}
