@@ -322,6 +322,11 @@ namespace Game {
 		shader->setUniform("time", Anubis::currentTime.asSeconds());
 		shader->setUniform("resolution", sf::Vector2f(windowSize));
 		shader->setUniform("startPos", sf::Vector2f(0.f, 0.f));
+		shader->setUniform("uVisibilityMask", 3);
+		if (Game::module->_player) {
+			shader->setUniform("uPlayerPosition", Game::module->_player->_position);
+			shader->setUniform("uVisibilityRadius", Game::module->_player->_visibilityRadius);
+		}
 
 		// transparent: tested with the terrain depth, but does not write it
 		glEnable(GL_DEPTH_TEST);
@@ -341,6 +346,10 @@ namespace Game {
 
 		Anubis::GL::bindVertexArray(0);
 		sf::Shader::bind(nullptr);
+
+		Anubis::GL::activeTexture(0x84C3); // GL_TEXTURE3
+		glBindTexture(GL_TEXTURE_2D, 0);
+		Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
 
 		glDepthMask(GL_TRUE);
 		glDisable(GL_BLEND);

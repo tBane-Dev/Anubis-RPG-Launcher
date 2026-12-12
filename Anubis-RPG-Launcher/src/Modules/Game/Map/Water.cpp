@@ -361,6 +361,8 @@ namespace Game {
 
 			Anubis::GL::activeTexture(0x84C2); // GL_TEXTURE2
 			glBindTexture(GL_TEXTURE_2D, waterChunk->_maskTexture->getNativeHandle());
+			Anubis::GL::activeTexture(0x84C3); // GL_TEXTURE3
+			glBindTexture(GL_TEXTURE_2D, chunk->_visibilityMask ? chunk->_visibilityMask->getNativeHandle() : 0);
 			Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
 
 			Anubis::GL::bindVertexArray(geometry._vertexArray);

@@ -29,6 +29,10 @@ uniform vec2 resolution;
 uniform float time;
 uniform vec2 startPos;
 
+uniform sampler2D uVisibilityMask;
+uniform vec2 uPlayerPosition;
+uniform float uVisibilityRadius;
+
 // SHADOWS ///////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // 0 = lit, 1 = fully in shadow. 3x3 samples soften the edge.
@@ -289,5 +293,16 @@ void main()
         color.rgb += vec3(0.12) * (0.5 + 0.5 * sin(time * 4.0));
 
     color.rgb *= 1.0 - uShadowStrength * shadowAmount();
+    fragColor = color;
+
+    float explored = texture(uVisibilityMask, vTexCoord).r;
+    float distanceToPlayer = length(worldPos - uPlayerPosition);
+    float inRadius = 1.0 - smoothstep(uVisibilityRadius * 0.75, uVisibilityRadius, distanceToPlayer);
+
+    color.rgb *= max(explored * 0.5, inRadius);
+    
+    float fog = max(explored * 0.5, inRadius);
+    color.rgb *= fog;
+    color.a = mix(1.0, color.a, clamp(fog * 2.0, 0.0, 1.0));
     fragColor = color;
 }
