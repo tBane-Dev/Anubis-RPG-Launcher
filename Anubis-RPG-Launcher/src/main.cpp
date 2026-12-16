@@ -189,7 +189,8 @@ int main() {
             Anubis::deltaTime = sf::seconds(0.1f);
 		}
 
-        Cursors::cursor->update();
+        if (Anubis::render_window->hasFocus())
+            Cursors::cursor->update();
 
         // FPS TIMER
         float dtFPS = FPSClock.restart().asSeconds();
@@ -207,11 +208,15 @@ int main() {
             elapsed = 0.0f;
         }
 
+        
         Anubis::GUI_manager->Element_hovered = nullptr;
-        Main::modules_manager->cursorHover();
 
-        // handle events
         if (Anubis::render_window->hasFocus()) {
+
+            // cursor hover
+            Main::modules_manager->cursorHover();
+
+            // handle events
             while (const std::optional event = Anubis::render_window->pollEvent()) {
 
                 if (event->is<sf::Event::Closed>()) {
