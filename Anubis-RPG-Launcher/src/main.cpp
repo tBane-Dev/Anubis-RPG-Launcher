@@ -211,22 +211,24 @@ int main() {
         Main::modules_manager->cursorHover();
 
         // handle events
-        while (const std::optional event = Anubis::render_window->pollEvent()) {
+        if (Anubis::render_window->hasFocus()) {
+            while (const std::optional event = Anubis::render_window->pollEvent()) {
 
-            if (event->is<sf::Event::Closed>()) {
-                Anubis::render_window->close();
-                exit(0);
+                if (event->is<sf::Event::Closed>()) {
+                    Anubis::render_window->close();
+                    exit(0);
+                }
+
+                if (event->is<sf::Event::Resized>()) {
+                    sf::Vector2u newSize = event->getIf<sf::Event::Resized>()->size;
+                    Anubis::render_window->setSize(newSize);
+                    Anubis::GUI_manager->resize(sf::Vector2i(newSize));
+
+                }
+
+                Main::modules_manager->handleEvent(*event);
+
             }
-
-            if(event->is<sf::Event::Resized>()) {
-				sf::Vector2u newSize = event->getIf<sf::Event::Resized>()->size;
-                Anubis::render_window->setSize(newSize);
-                Anubis::GUI_manager->resize(sf::Vector2i(newSize));
-
-			}
-
-            Main::modules_manager->handleEvent(*event);
-
         }
 
         // update

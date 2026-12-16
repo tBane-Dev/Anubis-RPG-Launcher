@@ -1239,10 +1239,12 @@ namespace Anubis {
 
 		_cameraIsMoving = false;
 
+		if (!Anubis::render_window->hasFocus())
+			return;
+
 		if (!_cameraCanMove) {
 			return;
 		}
-			
 
 		// WASD / arrows: the map moves by a constant number of pixels per second at every zoom level.
 		sf::Vector2f pixelDelta(0.f, 0.f);
