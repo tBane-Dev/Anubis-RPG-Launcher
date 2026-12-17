@@ -235,6 +235,25 @@ int main() {
 
             }
         }
+        else {
+
+            // window no has focus
+
+            while (const std::optional event = Anubis::render_window->pollEvent()) {
+
+                if (event->is<sf::Event::Closed>()) {
+                    Anubis::render_window->close();
+                    exit(0);
+                }
+
+                if (event->is<sf::Event::Resized>()) {
+                    sf::Vector2u newSize = event->getIf<sf::Event::Resized>()->size;
+                    Anubis::render_window->setSize(newSize);
+                    Anubis::GUI_manager->resize(sf::Vector2i(newSize));
+
+                }
+            }
+        }
 
         // update
         Main::modules_manager->update();
