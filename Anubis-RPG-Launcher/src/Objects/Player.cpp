@@ -53,16 +53,18 @@ void Player::update() {
 
 	_model->update();
 
-	if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && Game::module->_cursor_on_map->_isOnTerrain) {
-		sf::Vector3f world = Game::module->_cursor_on_map->_worldPosition;
-		sf::Vector2f endPoint = sf::Vector2f(world.x, world.z);
-		sf::Vector2f change = endPoint - _path->getEndPoint();
+	if (Anubis::render_window->hasFocus()) {
+		if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && Game::module->_cursor_on_map->_isOnTerrain) {
+			sf::Vector3f world = Game::module->_cursor_on_map->_worldPosition;
+			sf::Vector2f endPoint = sf::Vector2f(world.x, world.z);
+			sf::Vector2f change = endPoint - _path->getEndPoint();
 
-		if (change.x * change.x + change.y * change.y > 64.0f) {
-			_path->setStartPoint(_position);
-			_path->setEndPoint(endPoint);
-			_path->generatePath();
-			_pathCheckTimer = 0.0f;
+			if (change.x * change.x + change.y * change.y > 64.0f) {
+				_path->setStartPoint(_position);
+				_path->setEndPoint(endPoint);
+				_path->generatePath();
+				_pathCheckTimer = 0.0f;
+			}
 		}
 	}
 
