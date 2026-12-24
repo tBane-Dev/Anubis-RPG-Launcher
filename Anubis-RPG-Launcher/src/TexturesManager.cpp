@@ -63,7 +63,7 @@ namespace Anubis {
         std::vector<std::wstring> texturePaths;
 
         // sets
-        texturePaths.push_back(L"assets\\tex\\tileset.png");
+        texturePaths.push_back(L"assets\\tex\\terrain.png");
         texturePaths.push_back(L"assets\\tex\\noise.png");
         texturePaths.push_back(L"assets\\tex\\buildings\\floorset.png");
         texturePaths.push_back(L"assets\\tex\\buildings\\wallset.png");

@@ -26,6 +26,7 @@ namespace Anubis {
 		_brightness = 1.0f;
 		_isExplored = false;
 		_castsShadow = false;
+		_haveShadows = false;
 
 		_windStrength = 0.f;
 		_noiseStrength = 0.f;
@@ -52,6 +53,7 @@ namespace Anubis {
 		_brightness = 1.0f;
 		_isExplored = false;
 		_castsShadow = false;
+		_haveShadows = false;
 
 		_windStrength = 0.0f;
 		_noiseStrength = 0.f;
@@ -77,7 +79,8 @@ namespace Anubis {
 		_brightness = 1.0f;
 		_isExplored = false;
 		_castsShadow = false;
-		
+		_haveShadows = other._haveShadows;
+
 		_windStrength = other._windStrength;
 		_noiseStrength = other._noiseStrength;
 		

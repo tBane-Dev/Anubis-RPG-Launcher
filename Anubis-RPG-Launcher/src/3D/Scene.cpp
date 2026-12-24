@@ -153,7 +153,12 @@ namespace Anubis {
 			_locPickColor = GL::getUniformLocation(program, "uPickColor");
 			_locWind = GL::getUniformLocation(program, "uWind");
 			_locNoiseStrength = GL::getUniformLocation(program, "uNoiseStrength");
+			_modelShader.setUniform("uShadowMap", 3);
 			_locSunDirection = GL::getUniformLocation(program, "uSunDirection");
+			_locHaveShadows = GL::getUniformLocation(program, "uHaveShadows");
+			_locLightViewProjection = GL::getUniformLocation(program, "uLightViewProjection");
+			_locShadowStrength = GL::getUniformLocation(program, "uShadowStrength");
+			_locShadowSamples = GL::getUniformLocation(program, "uShadowSamples");
 
 			_fastPathReady = _locModel >= 0 && _locView >= 0 && _locProjection >= 0;
 		}
@@ -358,6 +363,14 @@ namespace Anubis {
 			GL::activeTexture(0x84C0);
 		}
 
+		GL::activeTexture(0x84C3);		// GL_TEXTURE3 - uShadowMap
+		glBindTexture(GL_TEXTURE_2D, _shadowDepth);
+		GL::activeTexture(0x84C0);
+
+		GL::uniformMatrix4fv(_locLightViewProjection, 1, GL_FALSE, _lightViewProjection.data());
+		GL::uniform1f(_locShadowStrength, 0.45f);
+		GL::uniform1i(_locShadowSamples, _shadowSamples);
+
 		return true;
 	}
 
@@ -377,6 +390,7 @@ namespace Anubis {
 		GL::uniformMatrix4fv(_locModel, 1, GL_FALSE, m);
 		GL::uniform4f(_locWind, model._windStrength, Anubis::currentTime.asSeconds() , 0.f, 0.f);
 		GL::uniform1f(_locNoiseStrength, model._noiseStrength);
+		GL::uniform1i(_locHaveShadows, model._haveShadows ? 1 : 0);
 
 		if (tint)
 			GL::uniform4f(_locTint, tint[0], tint[1], tint[2], tint[3]);
@@ -449,6 +463,9 @@ namespace Anubis {
 		glBindTexture(GL::TextureBuffer, 0);
 
 		GL::activeTexture(0x84C2);
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+		GL::activeTexture(0x84C3);
 		glBindTexture(GL_TEXTURE_2D, 0);
 
 		GL::activeTexture(0x84C0);

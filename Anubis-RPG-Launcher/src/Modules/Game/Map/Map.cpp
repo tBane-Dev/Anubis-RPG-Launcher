@@ -17,7 +17,7 @@
 
 namespace Game {
 	Map::Map() {
-		_texture = Anubis::textures_manager->getTexture(L"assets\\tex\\tileset.png");
+		_texture = Anubis::textures_manager->getTexture(L"assets\\tex\\terrain.png");
 		_noise = Anubis::textures_manager->getTexture(L"assets\\tex\\noise.png");
 		_noise->_texture->setRepeated(true);
 		_noise->_texture->setSmooth(true);

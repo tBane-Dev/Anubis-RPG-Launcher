@@ -148,7 +148,7 @@ namespace Game {
 
 			float fadeStart = _player->_visibilityRadius * 0.85f;
 			float fadeEnd = _player->_visibilityRadius;
-			float inRadius = 1.2f - std::clamp((distance - fadeStart) / (fadeEnd - fadeStart), 0.0f, 1.0f);
+			float inRadius = 1.0f - std::clamp((distance - fadeStart) / (fadeEnd - fadeStart), 0.0f, 1.0f);
 
 			float modelRadius = 0.0f;
 			for (auto& mesh : object->_model->_meshes) {
