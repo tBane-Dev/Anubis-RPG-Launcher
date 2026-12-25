@@ -14,13 +14,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include "Noise.hpp"
 
 namespace Game {
 	Map::Map() {
 		_texture = Anubis::textures_manager->getTexture(L"assets\\tex\\terrain.png");
-		_noise = Anubis::textures_manager->getTexture(L"assets\\tex\\noise.png");
-		_noise->_texture->setRepeated(true);
-		_noise->_texture->setSmooth(true);
+
 		// sound
 		addSounds();
 	}
@@ -747,7 +746,7 @@ namespace Game {
 			shader->setUniform("uPlayerPosition", Game::module->_player->_position);
 			shader->setUniform("uVisibilityRadius", Game::module->_player->_visibilityRadius);
 		}
-		shader->setUniform("uNoise", *_noise->_texture);
+		shader->setUniform("uNoise", *Anubis::noise->_texture);
 
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);

@@ -12,7 +12,6 @@ namespace Game {
 	public:
 
 		std::shared_ptr<Anubis::Texture> _texture;							// tileset.png - 8 terrains in one column
-		std::shared_ptr<Anubis::Texture> _noise;
 
 		std::vector<std::shared_ptr<Chunk>> _chunks;
 		std::vector<std::shared_ptr<Water>> _waters;
