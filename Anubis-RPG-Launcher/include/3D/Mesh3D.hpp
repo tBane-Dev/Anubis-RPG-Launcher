@@ -51,6 +51,17 @@ namespace Anubis {
 		bool isOutsideView(GLfloat* modelView, GLfloat* projection);
 	};
 
+	// generate cube
 	std::shared_ptr<Mesh3D> generateCube(float size);
 	std::shared_ptr<Mesh3D> generateCube(sf::Vector3f size);
+
+	// generate grass mesh
+	void addGrassBlade(std::vector<Vertex3D>& vertices, std::vector<std::uint32_t>& indices, sf::Vector3f position, float height, float bendAngle, float bend, float width, float u, int parts);
+	std::shared_ptr<Texture> generateGrassTexture(sf::Color bottomColor, sf::Color topColor);
+
+	// generate reed mesh
+	void addReed(std::vector<Vertex3D>& vertices, std::vector<std::uint32_t>& indices, std::vector<Vertex3D>& headVertices, std::vector<std::uint32_t>& headIndices, sf::Vector3f position, sf::Vector2f worldPosition, float height, float width, float bend, int seed);
+	std::shared_ptr<Texture> generateReedTexture(sf::Color bottomColor, sf::Color topColor);
+	void addReedHead(std::vector<Vertex3D>& vertices, std::vector<std::uint32_t>& indices, sf::Vector3f position, float height, float bendAngle, float bend, float radius, float u);
+	std::shared_ptr<Texture> generateReedHeadTexture();
 }

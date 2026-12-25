@@ -241,6 +241,7 @@ namespace Game {
 		_scene->setCamera();
 
 		_scene->draw();
+		_map->drawPlants();
 
 		// waters at the end - transparent, they use the depth of the terrain and of the models
 		_scene->setViewport();

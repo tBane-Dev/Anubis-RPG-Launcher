@@ -130,6 +130,7 @@ namespace Anubis {
 		_modelShader.setUniform("uTexture", 0);
 		_modelShader.setUniform("uJointMatrices", 1);
 		_modelShader.setUniform("uNoise", 2);
+		_modelShader.setUniform("uVisibilityMask", 4);
 
 		// Start with static mesh rendering.
 		_modelShader.setUniform("uSkinned", false);
@@ -388,7 +389,7 @@ namespace Anubis {
 		};
 
 		GL::uniformMatrix4fv(_locModel, 1, GL_FALSE, m);
-		GL::uniform4f(_locWind, model._windStrength, Anubis::currentTime.asSeconds() , 0.f, 0.f);
+		GL::uniform4f(_locWind, model._windStrength, Anubis::currentTime.asSeconds(), model._windHeight, 0.f);
 		GL::uniform1f(_locNoiseStrength, model._noiseStrength);
 		GL::uniform1i(_locHaveShadows, model._haveShadows ? 1 : 0);
 

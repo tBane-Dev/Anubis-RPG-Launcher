@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include "Prefabs/Plant.hpp"
 #include "Prefabs/GameObject.hpp"
 #include <fstream>
 #include "3D/Model3D.hpp"
@@ -8,9 +9,13 @@ namespace Anubis {
     class PrefabsManager {
     public:
         std::vector<std::shared_ptr<Prefabs::GameObject>> _prefabs;
+        std::vector<std::shared_ptr<Prefabs::Plant>> _plants;
+        
 
         PrefabsManager();
         ~PrefabsManager();
+
+        void loadPlants();
 
         void addPrefab(std::shared_ptr<Prefabs::GameObject> prefab);
         void removePrefab(std::weak_ptr<Prefabs::GameObject> prefab);

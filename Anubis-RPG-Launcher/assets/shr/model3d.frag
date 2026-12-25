@@ -16,11 +16,18 @@ uniform float uNoiseStrength;	// 0 = off
 
 uniform vec3 uSunDirection;
 
+uniform vec4 uWind;
+
 uniform bool uHaveShadows;
 uniform mat4 uLightViewProjection;
 uniform sampler2D uShadowMap;
 uniform float uShadowStrength;	// 0 = no shadows, 1 = black shadows
-uniform int uShadowSamples;		// 1 = one sample, 3 = 3x
+uniform int uShadowSamples;		// 1 = one sample, 3 = 3x3
+
+uniform mat4 uModel;
+uniform sampler2D uVisibilityMask;
+uniform vec2 uPlayerPosition;
+uniform float uVisibilityRadius;
 
 out vec4 fragColor;
 
@@ -35,6 +42,26 @@ vec3 modelWithNoise(vec3 color, vec3 p, float strength) {
     color = mix(vec3(gray), color, mix(1.0, mix(0.94, 1.17, m), strength));
 
     return color * mix(1.0, mix(1.06, 0.82, m), strength);
+}
+
+// grass of the map - the same spots as the terrain under it
+vec3 grassWithNoise(vec3 color, vec2 p, float strength) {
+    float n1 = texture(uNoise, p / 1024.0).r;
+    float n2 = texture(uNoise, p / 256.0 + vec2(0.37, 0.11)).r;
+    float m = smoothstep(0.3, 0.7, n1 * 0.7 + n2 * 0.3);
+
+    float gray = dot(color, vec3(0.299, 0.587, 0.114));
+    color = mix(vec3(gray), color, mix(1.0, mix(0.94, 1.17, m), strength));
+
+    return color * mix(1.0, mix(1.06, 0.82, m), strength);
+}
+
+// the same fog as in terrain3D.frag, uModel[3] = position of the chunk
+float getFog(vec2 p) {
+    vec2 uv = ((p - uModel[3].xz) / 4.0 + 0.5) / 65.0;
+    float explored = texture(uVisibilityMask, uv).r;
+    float inRadius = 1.0 - smoothstep(uVisibilityRadius * 0.75, uVisibilityRadius, length(p - uPlayerPosition));
+    return max(explored * 0.5, inRadius);
 }
 
 // 0 = lit, 1 = fully in shadow (like terrain3D.frag)
@@ -74,7 +101,9 @@ void main() {
 
     fragColor = baseColor * uTint;
 
-    if (uNoiseStrength > 0.0)
+    if (uNoiseStrength > 0.0 && uWind.z > 0.0)
+        fragColor.rgb = grassWithNoise(fragColor.rgb, vWorldPos.xz, uNoiseStrength);
+    else if (uNoiseStrength > 0.0)
         fragColor.rgb = modelWithNoise(fragColor.rgb, vWorldPos, uNoiseStrength);
 
     vec3 toSun = -normalize(uSunDirection);
@@ -85,7 +114,19 @@ void main() {
     if (uHaveShadows)
         shadow = shadowAmount(uLightViewProjection * vec4(vWorldPos, 1.0));
 
-    // the shadow is not darker than the side without the sun
+    // grass of the map - the same light and shadow as the terrain under it
+    if (uWind.z > 0.0) {
+        fragColor.rgb *= mix(0.8, 1.05, light);
+        fragColor.rgb *= 1.0 - uShadowStrength * shadow;
+	float fog = getFog(vWorldPos.xz);
+        if (fog < 0.02)
+            discard;
+
+        fragColor.rgb *= fog;
+        return;
+    }
+
+    // models - brighter, the shadow is not darker than the side without the sun
     light = min(light, 1.0 - shadow);
-    fragColor.rgb *= mix(0.8, 1.1, light);
+        fragColor.rgb *= mix(0.8, 1.1, light);
 }

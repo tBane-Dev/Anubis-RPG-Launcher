@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <algorithm>
 #include <cmath>
+#include "Noise.hpp"
+#include "PrefabsManager.hpp"
 
 namespace Game {
 
@@ -95,6 +97,122 @@ namespace Game {
 		// the rounding rest goes to the biggest terrain
 		_weights[point * terrainsCount + biggest] = (std::uint8_t)(int(_weights[point * terrainsCount + biggest]) + 255 - total);
 	}
+
+	void Chunk::generatePlants() {
+
+		_plantsModels.clear();
+
+		if (!_isVisible)
+			return;
+
+		int bladesPerCell = 5;
+		int parts = 3;
+		float grassHeight = 10.f;
+
+		sf::Vector2f position = getWorldPosition();
+		float step = getWeightStep();
+		int cells = weightsCols - 1;
+
+		for (int p = 0; p < (int)_plants.size(); p++) {
+
+			if (_plants[p].empty() || p >= (int)Anubis::prefabs_manager->_plants.size())
+				continue;
+
+			std::vector<Anubis::Vertex3D> vertices;
+			std::vector<std::uint32_t> indices;
+
+			std::vector<Anubis::Vertex3D> headVertices;
+			std::vector<std::uint32_t> headIndices;
+			bool isReed = Anubis::prefabs_manager->_plants[p]->_plantType == Prefabs::PlantType::Reed;
+
+			float plantHeight = grassHeight * Anubis::prefabs_manager->_plants[p]->_height;
+			float plantWidth = grassHeight * Anubis::prefabs_manager->_plants[p]->_width;
+			float plantBend = plantHeight * Anubis::prefabs_manager->_plants[p]->_bend;
+			float density = (float)Anubis::prefabs_manager->_plants[p]->_count / 100.f;	// 100 = full grass
+
+			for (int y = 0; y < cells; y++) {
+				for (int x = 0; x < cells; x++) {
+
+					// mask of the cell = average of its 4 points
+					float mask = float(
+						_plants[p][y * weightsCols + x] +
+						_plants[p][y * weightsCols + x + 1] +
+						_plants[p][(y + 1) * weightsCols + x] +
+						_plants[p][(y + 1) * weightsCols + x + 1]
+						) / (4.f * 255.f);
+
+					if (mask <= 0.f)
+						continue;
+
+					// the same cell of the world always gets the same blades
+					int cellX = _coords.x * cells + x;
+					int cellY = _coords.y * cells + y;
+
+					for (int b = 0; b < bladesPerCell; b++) {
+
+						// every blade gets other pixel of the noise (far from each other)
+						int k = p * bladesPerCell + b;
+						float bx = (float)cellX * 74.f + (float)k * 26.f;
+						float bz = (float)cellY * 46.f + (float)k * 58.f;
+
+						float localX = (float(x) + Anubis::getNoise(bx, bz, 0)) * step;
+						float localZ = (float(y) + Anubis::getNoise(bx, bz, 1)) * step;
+						float worldX = position.x + localX;
+						float worldZ = position.y + localZ;
+
+						// less mask = less blades (thin edges of the grass), noise makes groups
+						float noiseDensity = Anubis::getNoise(worldX + 401.f, worldZ + 157.f, 3);
+						if (Anubis::getNoise(bx, bz, 2) >= mask * density * (0.4f + 0.9f * noiseDensity))
+							continue;
+
+						float groundY = getHeight(worldX, worldZ);
+
+						float angle = (Anubis::getNoise(worldX + 173.f, worldZ + 291.f, 0) + (Anubis::getNoise(bx, bz, 3) - 0.5f) * 0.3f) * 6.2831853f;
+						float height = plantHeight * (0.4f + 0.6f * mask) * (0.6f + 0.3f * Anubis::getNoise(worldX, worldZ, 0) + 0.1f * Anubis::getNoise(bx + 1000.f, bz + 1000.f, 0));
+						float width = plantWidth * (0.05f + 0.03f * Anubis::getNoise(worldX, worldZ, 2));
+						float bend = plantBend * (0.1f + 0.3f * Anubis::getNoise(worldX, worldZ, 1));
+						float u = Anubis::getNoise(worldX * 4.f, worldZ * 4.f, 3);
+
+						if (isReed) {
+							int seed = (int)(u * 10000.f);
+							Anubis::addReed(vertices, indices, headVertices, headIndices, sf::Vector3f(localX, groundY, localZ), sf::Vector2f(position.x + localX, position.y + localZ), height, width * 0.8f, Anubis::prefabs_manager->_plants[p]->_bend, seed);
+						}
+						else
+							Anubis::addGrassBlade(vertices, indices, sf::Vector3f(localX, groundY, localZ), height, angle, bend, width, u, parts);
+					}
+				}
+			}
+
+			if (vertices.empty())
+				continue;
+
+			std::shared_ptr<Anubis::Model3D> model = std::make_shared<Anubis::Model3D>();
+
+			std::shared_ptr<Anubis::Mesh3D> mesh = std::make_shared<Anubis::Mesh3D>();
+			mesh->uploadToGPU(vertices, indices);
+			mesh->setTexture(Anubis::prefabs_manager->_plants[p]->_texture);
+			model->addMesh(mesh);
+
+			if (!headVertices.empty()) {
+				std::shared_ptr<Anubis::Mesh3D> heads = std::make_shared<Anubis::Mesh3D>();
+				heads->uploadToGPU(headVertices, headIndices);
+				heads->setTexture(Anubis::prefabs_manager->_plants[p]->_headTexture);
+				model->addMesh(heads);
+			}
+
+			float wind = 0.04f;
+			if (isReed)
+				wind = 0.08f;
+
+			model->_position = sf::Vector3f(position.x, 0.f, position.y);
+			model->_windStrength = wind * Anubis::prefabs_manager->_plants[p]->_bend / plantHeight;
+			model->_windHeight = plantHeight;
+			model->_noiseStrength = 1.f;
+			model->_haveShadows = true;
+			_plantsModels.push_back(model);
+		}
+	}
+
 
 	// height of a point of the grid, points outside this chunk are taken from the neighbours
 	float Chunk::getHeightPoint(int x, int y) {
@@ -297,6 +415,9 @@ namespace Game {
 
 		_isVisible = true;
 		Game::module->_map->_visibleChunks.push_back(shared_from_this());
+
+		if (_plantsModels.empty())
+			generatePlants();
 
 		for (auto& placedGameObject : _gameObjectsOnMap) {
 			if (placedGameObject) {

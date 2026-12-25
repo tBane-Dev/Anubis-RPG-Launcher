@@ -34,6 +34,7 @@ namespace Anubis {
 		bool _haveShadows;			// shadows of other models fall on this model
 
 		float _windStrength;
+		float _windHeight;
 		float _noiseStrength;
 
 		bool _isSelectable;

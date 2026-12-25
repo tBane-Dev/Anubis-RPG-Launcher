@@ -28,8 +28,9 @@ namespace Anubis {
 		_castsShadow = false;
 		_haveShadows = false;
 
-		_windStrength = 0.f;
-		_noiseStrength = 0.f;
+		_windStrength = 0.0f;
+		_windHeight = 0.0f;
+		_noiseStrength = 0.0f;
 		
 		_isSelectable = false;
 		_isAnimating = true;
@@ -56,6 +57,7 @@ namespace Anubis {
 		_haveShadows = false;
 
 		_windStrength = 0.0f;
+		_windHeight = 0.0f;
 		_noiseStrength = 0.f;
 		
 		_isSelectable = false;
@@ -82,6 +84,7 @@ namespace Anubis {
 		_haveShadows = other._haveShadows;
 
 		_windStrength = other._windStrength;
+		_windHeight = other._windHeight;
 		_noiseStrength = other._noiseStrength;
 		
 		_isSelectable = other._isSelectable;

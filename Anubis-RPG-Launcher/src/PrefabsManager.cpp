@@ -16,6 +16,16 @@ namespace Anubis {
 
     }
 
+    void PrefabsManager::loadPlants() {
+        _plants.clear();
+        _plants.push_back(std::make_shared<Prefabs::Plant>(0, L"Green Grass", Prefabs::PlantType::Grass, 100, sf::Color(25, 88, 34), sf::Color(55, 150, 54), 1.0f, 1.0f, 1.0f));
+        _plants.push_back(std::make_shared<Prefabs::Plant>(1, L"Dark Green Grass", Prefabs::PlantType::Grass, 100, sf::Color(12, 50, 22), sf::Color(30, 95, 40), 1.0f, 1.0f, 1.0f));
+        _plants.push_back(std::make_shared<Prefabs::Plant>(2, L"Dry Grass", Prefabs::PlantType::Grass, 100, sf::Color(98, 88, 38), sf::Color(196, 170, 88), 1.0f, 1.0f, 1.0f));
+        _plants.push_back(std::make_shared<Prefabs::Plant>(3, L"Dark Dry Grass", Prefabs::PlantType::Grass, 100, sf::Color(58, 46, 24), sf::Color(128, 102, 54), 1.0f, 1.0f, 1.0f));
+        _plants.push_back(std::make_shared<Prefabs::Plant>(4, L"Green Reed", Prefabs::PlantType::Reed, 9, sf::Color(70, 85, 35), sf::Color(165, 165, 80), 2.0f, 16.0f, 0.5f));
+        _plants.push_back(std::make_shared<Prefabs::Plant>(5, L"Dark Green Reed", Prefabs::PlantType::Reed, 9, sf::Color(45, 60, 28), sf::Color(110, 125, 60), 2.0f, 16.0f, 0.5f));
+    }
+
     void PrefabsManager::addPrefab(std::shared_ptr<Prefabs::GameObject> prefab) {
         _prefabs.push_back(prefab);
     }

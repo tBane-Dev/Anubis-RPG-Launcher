@@ -123,6 +123,9 @@ int main() {
     Anubis::noise->_texture->setSmooth(true);
     Anubis::noise_image = std::make_shared<sf::Image>(Anubis::noise->_texture->copyToImage());
 
+    // load other prefabs
+    Anubis::prefabs_manager->loadPlants();
+
     Cursors::cursor = std::make_shared<Cursors::Cursor>();
     Anubis::GUI_manager = std::make_shared<Anubis::GUIManager>();
     Main::modules_manager = std::make_shared<Main::ModulesManager>();

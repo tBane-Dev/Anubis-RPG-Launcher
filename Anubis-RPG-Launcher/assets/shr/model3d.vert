@@ -39,9 +39,18 @@ vec3 applyWind(vec3 p) {
 
     // higher vertex = bigger move, the bottom stays in the ground
     float h = max(p.y, 0.0);
+
+    float detail = p.x * 4.0;
+
+    if (uWind.z > 0.0) {
+        h = aTexCoord.y * uWind.z;
+        phase = (uModel[3].x + p.x) * 0.013 + (uModel[3].z + p.z) * 0.017;
+        detail = (p.x + p.z) * 0.05;	// slow change, so the whole head moves together
+    }
+
     float bend = h * h * uWind.x;
 
-    float wave = sin(t * 1.6 + phase) + 0.4 * sin(t * 3.7 + phase * 2.3 + p.x * 4.0);
+    float wave = sin(t * 1.6 + phase) + 0.4 * sin(t * 3.7 + phase * 2.3 + detail);
 
     p.x += wave * bend;
     p.z += 0.5 * wave * bend;

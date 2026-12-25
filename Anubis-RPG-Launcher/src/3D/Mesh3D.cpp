@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <limits>
 #include "DebugLog.hpp"
+#include "Noise.hpp"
 
 namespace Anubis {
 
@@ -488,4 +489,160 @@ namespace Anubis {
 		cube->uploadToGPU(vertices, indices);
 		return cube;
 	}
+
+	// one curved blade, position = the bottom of the blade, v of the texture = 0 bottom, 1 top
+	void addGrassBlade(std::vector<Vertex3D>& vertices, std::vector<std::uint32_t>& indices, sf::Vector3f position, float height, float bendAngle, float bend, float width, float u, int parts) {
+
+		float dirX = std::cos(bendAngle);
+		float dirZ = std::sin(bendAngle);
+
+		for (int p = 0; p <= parts; p++) {
+			float t = (float)p / parts;
+			float w = width * (1.f - t * t);
+			float px = position.x + dirX * bend * t * t;
+			float py = position.y + height * t * (1.f - 0.15f * t);
+			float pz = position.z + dirZ * bend * t * t;
+
+			vertices.emplace_back(px - dirZ * w, py, pz + dirX * w, 0.f, 1.f, 0.f, u, t);
+			vertices.emplace_back(px + dirZ * w, py, pz - dirX * w, 0.f, 1.f, 0.f, u, t);
+
+			if (p > 0) {
+				std::uint32_t n = (std::uint32_t)vertices.size();
+				indices.insert(indices.end(), { n - 4, n - 3, n - 2, n - 3, n - 1, n - 2 });
+			}
+		}
+	}
+
+	// gradient: dark bottom, light top. Column = brightness of the blade
+	std::shared_ptr<Texture> generateGrassTexture(sf::Color bottomColor, sf::Color topColor) {
+
+		sf::Vector2u size(16, 32);
+		std::shared_ptr<sf::Image> image = std::make_shared<sf::Image>(size);
+
+		for (unsigned int y = 0; y < size.y; y++) {
+			for (unsigned int x = 0; x < size.x; x++) {
+				float t = (float)y / (size.y - 1);
+				float light = 0.7f + 0.2f * x / (size.x - 1);
+
+				image->setPixel(sf::Vector2u(x, y), sf::Color(
+					(std::uint8_t)((bottomColor.r + (topColor.r - bottomColor.r) * t) * light),
+					(std::uint8_t)((bottomColor.g + (topColor.g - bottomColor.g) * t) * light),
+					(std::uint8_t)((bottomColor.b + (topColor.b - bottomColor.b) * t) * light)
+				));
+			}
+		}
+
+		std::shared_ptr<Texture> texture = std::make_shared<Texture>(L"grass", image);
+		texture->_texture->setSmooth(true);
+		return texture;
+	}
+
+	// one reed: straight stem with a head and leaves around it
+	void addReed(std::vector<Vertex3D>& vertices, std::vector<std::uint32_t>& indices, std::vector<Vertex3D>& headVertices, std::vector<std::uint32_t>& headIndices, sf::Vector3f position, sf::Vector2f worldPosition, float height, float width, float bend, int seed) {
+
+		float noiseHeight = getNoise(worldPosition.x, worldPosition.y, 0);
+		float noiseBend = getNoise(worldPosition.x, worldPosition.y, 1);
+		float noiseLeaves = getNoise(worldPosition.x, worldPosition.y, 2);
+
+		int parts = 6;
+		float angle = getNoise(worldPosition.x + 173.f, worldPosition.y + 291.f, 0) * 6.2831853f;
+		float u = getNoise(worldPosition.x, worldPosition.y, 3);
+		height = height * (0.6f + 0.6f * noiseHeight);
+		float stemBend = height * bend * (0.05f + 0.2f * noiseBend);
+
+		addGrassBlade(vertices, indices, position, height, angle, stemBend, width * 0.5f, u, parts);
+
+		float noiseHead = getNoise(worldPosition.x + 517.f, worldPosition.y + 389.f, 1);
+		if (noiseHead < 0.3f + 0.5f * noiseLeaves)
+			addReedHead(headVertices, headIndices, position, height, angle, stemBend, width * 0.9f, u);
+
+		float noiseLeavesCount = getNoise(worldPosition.x + 517.f, worldPosition.y + 389.f, 2);
+		int leaves = 3 + (int)(noiseLeaves * 3.f + noiseLeavesCount * 2.f);
+
+		for (int i = 0; i < leaves; i++) {
+			// every leaf gets other pixel of the noise
+			float lx = worldPosition.x + 1000.f + (float)i * 74.f;
+			float lz = worldPosition.y + 1000.f + (float)i * 46.f;
+
+			float leafHeight = height * (0.5f + 0.35f * getNoise(lx, lz, 0));
+			float leafAngle = angle + (float)i / leaves * 6.2831853f + (getNoise(lx, lz, 1) - 0.5f) * 0.8f;
+			float leafBend = height * bend * (0.15f + 0.4f * noiseBend + 0.3f * getNoise(lx, lz, 2));
+
+			addGrassBlade(vertices, indices, position, leafHeight, leafAngle, leafBend, width, getNoise(lx, lz, 3), parts);
+		}
+	}
+
+	// like generateGrassTexture, with noise: lighter, darker and dry places on the leaves
+	std::shared_ptr<Texture> generateReedTexture(sf::Color bottomColor, sf::Color topColor) {
+
+		sf::Vector2u size(16, 32);
+		std::shared_ptr<sf::Image> image = std::make_shared<sf::Image>(size);
+		sf::Color dryColor(170, 140, 80);
+
+		for (unsigned int y = 0; y < size.y; y++) {
+			for (unsigned int x = 0; x < size.x; x++) {
+				float t = (float)y / (size.y - 1);
+				float light = (0.7f + 0.2f * x / (size.x - 1)) * (0.75f + 0.35f * getNoise((float)x * 74.f, (float)((int)y / 3) * 46.f, 1));
+				float dry = 0.45f * getNoise((float)x * 74.f + 1000.f, (float)((int)y / 5) * 46.f + 1000.f, 2) * t;
+
+				float r = bottomColor.r + (topColor.r - bottomColor.r) * t;
+				float g = bottomColor.g + (topColor.g - bottomColor.g) * t;
+				float b = bottomColor.b + (topColor.b - bottomColor.b) * t;
+
+				image->setPixel(sf::Vector2u(x, y), sf::Color(
+					(std::uint8_t)((r + (dryColor.r - r) * dry) * light),
+					(std::uint8_t)((g + (dryColor.g - g) * dry) * light),
+					(std::uint8_t)((b + (dryColor.b - b) * dry) * light)
+				));
+			}
+		}
+
+		std::shared_ptr<Texture> texture = std::make_shared<Texture>(L"reed", image);
+		texture->_texture->setSmooth(true);
+		return texture;
+	}
+
+	// brown head on the blade, it follows the same curve as addGrassBlade
+	void addReedHead(std::vector<Vertex3D>& vertices, std::vector<std::uint32_t>& indices, sf::Vector3f position, float height, float bendAngle, float bend, float radius, float u) {
+
+		int sides = 6;
+		std::vector<float> ringT = { 0.74f, 0.76f, 0.91f, 0.93f };
+		std::vector<float> ringSize = { 0.f, 1.f, 1.f, 0.f };
+		int rings = (int)ringT.size();
+
+		float dirX = std::cos(bendAngle);
+		float dirZ = std::sin(bendAngle);
+		std::uint32_t start = (std::uint32_t)vertices.size();
+
+		for (int r = 0; r < rings; r++) {
+			float t = ringT[r];
+			float px = position.x + dirX * bend * t * t;
+			float py = position.y + height * t * (1.f - 0.15f * t);
+			float pz = position.z + dirZ * bend * t * t;
+
+			for (int s = 0; s < sides; s++) {
+				float angle = (float)s / sides * 6.2831853f;
+				float x = std::cos(angle);
+				float z = std::sin(angle);
+
+				vertices.emplace_back(px + x * radius * ringSize[r], py, pz + z * radius * ringSize[r], x * 0.7f, 0.7f, z * 0.7f, u, t);
+			}
+		}
+
+		for (int r = 0; r < rings - 1; r++) {
+			for (int s = 0; s < sides; s++) {
+				std::uint32_t a = start + r * sides + s;
+				std::uint32_t b = start + r * sides + (s + 1) % sides;
+				std::uint32_t c = a + sides;
+				std::uint32_t d = b + sides;
+
+				indices.insert(indices.end(), { a, c, b, b, c, d });
+			}
+		}
+	}
+
+	std::shared_ptr<Texture> generateReedHeadTexture() {
+		return generateGrassTexture(sf::Color(96, 58, 30), sf::Color(110, 68, 36));
+	}
+
 }

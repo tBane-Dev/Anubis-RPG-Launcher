@@ -43,16 +43,18 @@ namespace Game {
 
 		void setVisibleChunks();
 
-		// Point of the terrain surface under a window pixel. Works for any terrain heights:
-		// only the terrain is drawn into the scene's picking depth buffer and the depth is unprojected.
+		// CURSOR
 		bool pickTerrain(sf::Vector2i pixel, sf::Vector3f& hit);
-
-		// Terrain height at a map point (0 outside the map).
 		float getHeight(float x, float z);
 
+		// PLANTS
+		void drawPlants();
+
+		// WATER
 		void drawWaters(sf::Glsl::Mat4 view, sf::Glsl::Mat4 projection);
 		float getDistanceToWater(sf::Vector2f position, int kind, sf::Vector2f& nearest);
 
+		// FOG OF WAR
 		void updateFogOfWar();
 		bool isExplored(sf::Vector2f position);
 

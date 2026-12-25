@@ -3,6 +3,7 @@
 #include "Modules/Game/Map/Tile.hpp"
 #include "Objects/PlacedGameObject.hpp"
 #include "3D/Mesh3D.hpp"
+#include "3D/Model3D.hpp"
 #include <array>
 #include <cstdint>
 
@@ -25,6 +26,8 @@ namespace Game {
 		std::vector<std::uint8_t> _weights;		// weightsCols * weightsCols * terrainsCount, sum of one point = 255
 		std::shared_ptr<Anubis::Mesh3D> _mesh;
 		std::vector<std::shared_ptr<sf::Texture>> _splatTextures;	// [0] = weights of terrains 0-3, [1] = terrains 4-7
+		std::vector<std::vector<std::uint8_t>> _plants;				// [plant id][weightsCols * weightsCols]
+		std::vector<std::shared_ptr<Anubis::Model3D>> _plantsModels;
 
 		bool _isVisible;
 
@@ -46,11 +49,15 @@ namespace Game {
 
 		void fill(int terrain, float height);
 		void setWeights(int point, std::array<float, 8> weights);
+		void generatePlants();
 		float getHeightPoint(int x, int y);
 		float getHeight(float x, float z);
 
 		void updateSplatTextures();
 		void generateVertexBuffer();
+
+		
+		
 
 		sf::IntRect getRect();
 		void calculatePlacedGameObjectRect();

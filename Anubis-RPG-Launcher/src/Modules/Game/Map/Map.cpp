@@ -204,6 +204,8 @@ namespace Game {
 	// Old maps keep one terrain per tile - weights are interpolated between the tile centers.
 	void Map::setVisibleChunks() {
 
+		std::vector<std::shared_ptr<Chunk>> oldVisibleChunks = _visibleChunks;
+
 		for (auto& chunk : _visibleChunks)
 			chunk->_isVisible = false;
 
@@ -288,6 +290,47 @@ namespace Game {
 				}
 			}
 		}
+
+		for (auto& chunk : oldVisibleChunks) {
+			if (!chunk->_isVisible)
+				chunk->_plantsModels.clear();
+		}
+	}
+
+	void Map::drawPlants() {
+
+		std::shared_ptr<Anubis::Scene> scene = Game::module->_scene;
+
+		GLfloat view[16];
+		GLfloat projection[16];
+		glGetFloatv(GL_MODELVIEW_MATRIX, view);
+		glGetFloatv(GL_PROJECTION_MATRIX, projection);
+
+		if (!Game::module->_player)
+			return;
+
+		scene->_modelShader.setUniform("uPlayerPosition", Game::module->_player->_position);
+		scene->_modelShader.setUniform("uVisibilityRadius", Game::module->_player->_visibilityRadius);
+
+		if (!scene->beginModelPass(view, projection, false, false))
+			return;
+
+		GLfloat tint[4] = { 1.f, 1.f, 1.f, 1.f };
+
+		for (auto& chunk : _visibleChunks) {
+
+			if (!chunk->_visibilityMask)
+				continue;
+
+			Anubis::GL::activeTexture(0x84C4); // GL_TEXTURE4
+			glBindTexture(GL_TEXTURE_2D, chunk->_visibilityMask->getNativeHandle());
+			Anubis::GL::activeTexture(0x84C0); // GL_TEXTURE0
+
+			for (auto& model : chunk->_plantsModels)
+				scene->drawModelFast(*model, tint, nullptr);
+		}
+
+		scene->endModelPass();
 	}
 
 	void Map::drawWaters(sf::Glsl::Mat4 view, sf::Glsl::Mat4 projection) {
@@ -423,9 +466,11 @@ namespace Game {
 			std::shared_ptr<Chunk> chunk = std::make_shared<Chunk>(chunkCoords.x, chunkCoords.y);
 			loader->nextStep(L"chunks");
 
+			// heights
 			for (auto& height : chunk->_heights)
 				height = reader.read_float();
 
+			// weights
 			std::shared_ptr<std::vector<uint8_t>> weights = reader.read_data();
 
 			if (weights->size() == chunk->_weights.size())
@@ -433,9 +478,25 @@ namespace Game {
 			else
 				DebugError(L"Wrong size of the terrain weights in chunk " + std::to_wstring(chunkCoords.x) + L"x" + std::to_wstring(chunkCoords.y));
 
+			// plants
+			int plantsCount = reader.read_int32();
+			size_t plantSize = Chunk::weightsCols * Chunk::weightsCols;
+
+			for (int p = 0; p < plantsCount; p++) {
+				std::shared_ptr<std::vector<uint8_t>> plant = reader.read_data();
+
+				if (!plant->empty() && plant->size() != plantSize) {
+					DebugError(L"Wrong size of the plants in chunk " + std::to_wstring(chunkCoords.x) + L"x" + std::to_wstring(chunkCoords.y));
+					plant->clear();
+				}
+
+				chunk->_plants.push_back(*plant);
+			}
+
 			_chunks.push_back(chunk);
 		}
 
+		// update chunk
 		for (auto& chunk : _chunks) {
 			chunk->updateSplatTextures();
 			chunk->updateVisibilityTexture();
